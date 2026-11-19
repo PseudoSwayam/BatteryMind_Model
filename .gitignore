@@ -1,0 +1,74 @@
+# Local Python environments
+.venv/
+venv/
+env/
+ENV/
+
+# Python bytecode and test/tool caches
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+coverage.xml
+htmlcov/
+
+# Local notebooks and editor state
+.ipynb_checkpoints/
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# OS-generated files
+.DS_Store
+Thumbs.db
+Desktop.ini
+
+# Local environment variables, credentials, and certificates
+.env
+.env.*
+!.env.example
+!.env.template
+secrets.*
+credentials.json
+*_credentials.json
+*.pem
+*.key
+*.p12
+*.pfx
+
+# Source datasets and generated data tables are kept outside Git.
+dataset/
+
+# Trained model binaries and their generated metadata
+models/
+*.joblib
+*.pkl
+*.pickle
+*.cbm
+*.ubj
+*.onnx
+
+# Generated metrics, reports, plots, predictions, and run artifacts
+results/
+
+# Other data or database files that may be large or locally derived
+*.mat
+*.h5
+*.hdf5
+*.parquet
+*.feather
+*.npy
+*.npz
+*.sqlite
+*.sqlite3
+*.db
+
+# Logs and temporary files
+*.log
+*.tmp
+*.temp
