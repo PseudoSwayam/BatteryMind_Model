@@ -9,3 +9,5 @@ joblib==1.5.3
 catboost==1.2.10
 xgboost==3.2.0
 shap==0.51.0
+--extra-index-url https://download.pytorch.org/whl/cu130
+torch==2.14.1+cu130
