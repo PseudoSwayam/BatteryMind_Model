@@ -1,9 +1,9 @@
-import { useMemo, useState } from 'react';
+import { lazy, Suspense, useEffect, useMemo, useState } from 'react';
 import {
   Activity, ArrowDownRight, ArrowUpRight, BatteryCharging, BookOpen,
   BrainCircuit, ChevronDown, ChevronRight, CircleHelp, Cpu, Database,
   ExternalLink, FileSearch, Gauge, GitBranch, Layers3, Menu,
-  Network, Search, ShieldCheck, Sparkles, Table2, X,
+  Network, Search, ShieldCheck, Table2, X,
 } from 'lucide-react';
 import {
   Bar, BarChart, CartesianGrid, Cell, Line, LineChart,
@@ -15,14 +15,12 @@ import { ArchitectureDiagram } from './components/ArchitectureDiagram';
 import type { MetricRow, ModelSpec, ProjectSnapshot } from './types/project';
 
 const data = snapshotJson as unknown as ProjectSnapshot;
+const BatteryHeroScene = lazy(() => import('../gl/index').then(({ GL }) => ({ default: GL })));
 const nav = [
-  { id: 'overview', label: 'Overview', icon: Gauge },
-  { id: 'workflow', label: 'System workflow', icon: GitBranch },
-  { id: 'datasets', label: 'Dataset explorer', icon: Database },
-  { id: 'models', label: 'Model architecture', icon: Layers3 },
-  { id: 'metrics', label: 'Targets & metrics', icon: Table2 },
-  { id: 'evaluation', label: 'Results & comparison', icon: Activity },
-  { id: 'evidence', label: 'Evidence & limits', icon: ShieldCheck },
+  { id: 'overview', label: 'Showcase', icon: Gauge },
+  { id: 'models', label: 'Model approach', icon: Layers3 },
+  { id: 'evaluation', label: 'Results', icon: Activity },
+  { id: 'research', label: 'Research details', icon: BookOpen },
 ];
 
 const num = (value: unknown, fallback = 0) => {
@@ -35,6 +33,14 @@ const COLORS = ['#b5e47d', '#74c7b1', '#76aef0', '#e8b86f', '#cf99ec', '#ed8b79'
 function App() {
   const [active, setActive] = useState('overview');
   const [mobileNav, setMobileNav] = useState(false);
+  useEffect(() => {
+    const observer = new IntersectionObserver((entries) => {
+      const current = entries.find((entry) => entry.isIntersecting);
+      if (current?.target instanceof HTMLElement) setActive(current.target.id);
+    }, { rootMargin: '-25% 0px -60% 0px', threshold: 0.05 });
+    document.querySelectorAll<HTMLElement>('.page-section[id]').forEach((section) => observer.observe(section));
+    return () => observer.disconnect();
+  }, []);
   const navigate = (id: string) => {
     setActive(id);
     setMobileNav(false);
@@ -43,18 +49,18 @@ function App() {
 
   return <div className="app-shell">
     <aside className={`sidebar ${mobileNav ? 'open' : ''}`}>
-      <div className="brand"><div className="brand-mark"><BatteryCharging size={21} /></div><div><strong>BatteryMind</strong><span>RESEARCH EXPLORER</span></div><button className="mobile-close" onClick={() => setMobileNav(false)} aria-label="Close navigation"><X size={18} /></button></div>
-      <div className="side-label">PROJECT</div>
-      <div className="project-switch"><div className="project-orb">BM</div><div><strong>Battery prognostics</strong><span>Research proof of concept</span></div><ChevronDown size={15} /></div>
-      <div className="side-label nav-label">EXPLORER</div>
+      <div className="brand"><div className="brand-mark"><BatteryCharging size={21} /></div><div><strong>BatteryMind</strong><span>BATTERY MODEL SHOWCASE</span></div><button className="mobile-close" onClick={() => setMobileNav(false)} aria-label="Close navigation"><X size={18} /></button></div>
+      <div className="side-label">BATTERY HEALTH RESEARCH</div>
+      <div className="project-switch"><div className="project-orb">BM</div><div><strong>BatteryMind</strong><span>Model showcase</span></div><ChevronDown size={15} /></div>
+      <div className="side-label nav-label">EXPLORE</div>
       <nav aria-label="Dashboard sections">
         {nav.map(({ id, label, icon: Icon }) => <button className={`nav-link ${active === id ? 'selected' : ''}`} key={id} onClick={() => navigate(id)}>
           <Icon size={17} strokeWidth={1.8} /><span>{label}</span>{active === id && <span className="nav-indicator" />}
         </button>)}
       </nav>
       <div className="sidebar-spacer" />
-      <div className="gpu-status"><span className="status-dot" /><div><strong>RTX 5060</strong><span>CUDA · device 0</span></div><span className="gpu-chip">GPU</span></div>
-      <div className="sidebar-foot"><span>Build snapshot · 25 Nov 2026</span><span className="foot-version">v1.0</span></div>
+      <div className="sidebar-edition"><span className="status-dot" /><div><strong>Research prototype</strong><span>Offline evaluation snapshot</span></div></div>
+      <div className="sidebar-foot"><span>Battery health · lifetime · trust</span><span className="foot-version">POC</span></div>
     </aside>
 
     {mobileNav && <button className="scrim" aria-label="Close menu" onClick={() => setMobileNav(false)} />}
@@ -62,17 +68,14 @@ function App() {
       <header className="topbar">
         <button className="mobile-menu" onClick={() => setMobileNav(true)} aria-label="Open navigation"><Menu size={20} /></button>
         <div className="breadcrumb"><span>BatteryMind</span><ChevronRight size={14} /><strong>{nav.find((item) => item.id === active)?.label ?? 'Overview'}</strong></div>
-        <div className="topbar-actions"><span className="offline-pill"><span /> Offline evaluation</span><button className="icon-button" title="About this evidence snapshot" onClick={() => navigate('evidence')}><CircleHelp size={17} /></button></div>
+        <div className="topbar-actions"><span className="offline-pill"><span /> Research prototype</span><button className="icon-button" title="About this research" onClick={() => navigate('research')}><CircleHelp size={17} /></button></div>
       </header>
       <div className="content-wrap">
         <OverviewSection navigate={navigate} />
-        <WorkflowSection />
-        <DatasetSection />
         <ModelSection />
-        <MetricsSection />
         <EvaluationSection />
-        <EvidenceSection />
-        <footer className="page-footer"><div className="brand-mark small"><BatteryCharging size={15} /></div><span>BatteryMind · research explorer</span><span className="footer-divider" /> <span>Evidence snapshot generated from repository artifacts</span><button onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}>Back to top ↑</button></footer>
+        <ResearchSection />
+        <footer className="page-footer"><div className="brand-mark small"><BatteryCharging size={15} /></div><span>BatteryMind · model showcase</span><span className="footer-divider" /> <span>Results from offline research evaluation</span><button onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}>Back to top ↑</button></footer>
       </div>
     </main>
   </div>;
@@ -83,29 +86,16 @@ function SectionHeading({ eyebrow, title, body, number }: { eyebrow: string; tit
 }
 
 function OverviewSection({ navigate }: { navigate: (id: string) => void }) {
-  const r100 = data.hybridScores.find((row) => row.task === 'rul_point' && num(row.landmark_cycle) === 100 && row.model.includes('Ridge'));
-  const base100 = data.matrRulScores.find((row) => row.status === 'evaluated' && row.model === 'CatBoost' && num(row.cutoff_requested_cycles) === 100);
   return <section className="page-section overview-section" id="overview">
-    <div className="hero-grid">
-      <div className="hero-copy">
-        <div className="hero-kicker"><span className="kicker-dot" /> BATTERY HEALTH · LIFETIME · TRUST</div>
-        <h1>Explore the models<br /><span>behind the battery.</span></h1>
-        <p>{data.project.description} Follow the evidence from source data to held-out predictions, inspect model internals, and compare experiments without mixing their targets.</p>
-        <div className="hero-actions"><button className="primary-button" onClick={() => navigate('models')}><Layers3 size={16} /> Explore architectures <ArrowDownRight size={15} /></button><button className="quiet-button" onClick={() => navigate('evaluation')}>View experiment results <ChevronRight size={15} /></button></div>
-        <div className="hero-meta"><span><span className="status-dot" /> Cell-wise validation</span><span><Cpu size={14} /> NVIDIA RTX 5060</span><span><FileSearch size={14} /> Source-traceable</span></div>
-      </div>
-      <div className="hero-visual">
-        <div className="visual-top"><span className="eyebrow">Research map</span><span className="live-tag">REPOSITORY SNAPSHOT</span></div>
-        <div className="orbital-wrap"><div className="orbital orbital-a" /><div className="orbital orbital-b" /><div className="orbital orbital-c" /><div className="orbit-core"><BatteryCharging size={34} /><span>Battery<br />signals</span></div><div className="orbit-node node-data"><Database size={16} /><small>DATA</small></div><div className="orbit-node node-model"><BrainCircuit size={17} /><small>MODELS</small></div><div className="orbit-node node-eval"><Activity size={17} /><small>EVAL</small></div><div className="orbit-node node-trust"><ShieldCheck size={17} /><small>TRUST</small></div></div>
-        <div className="visual-caption"><span>FROM MEASUREMENTS</span><i /> <span>TO EVIDENCE-GATED OUTPUTS</span></div>
-      </div>
+    <div className="landing-particle-field"><Suspense fallback={<div className="particle-field-fallback" />}><BatteryHeroScene /></Suspense></div>
+    <div className="landing-hero-copy">
+      <div className="hero-kicker"><span className="kicker-dot" /> BATTERYMIND · BATTERY HEALTH RESEARCH</div>
+      <h1>See battery life<br /><span>in a new light.</span></h1>
+      <p>Explore how early cycle behavior and charging signals can support battery health, lifetime estimates, and more careful decisions.</p>
+      <div className="hero-actions"><button className="primary-button" onClick={() => navigate('models')}><Layers3 size={16} /> Explore the models <ArrowDownRight size={15} /></button><button className="quiet-button" onClick={() => navigate('evaluation')}>View measured results <ChevronRight size={15} /></button></div>
+      <div className="landing-proof"><span className="status-dot" /> 124 MATR research cells <i /> Cell-wise offline evaluation</div>
     </div>
-    <div className="stat-grid">{data.project.stats.map((item, index) => <div className="stat-card" key={item.label}><div className="stat-icon">{index === 0 ? <Database size={17} /> : index === 1 ? <BatteryCharging size={17} /> : index === 2 ? <Table2 size={17} /> : <Sparkles size={17} />}</div><span className="stat-value">{item.value}</span><strong>{item.label}</strong><small>{item.detail}</small></div>)}</div>
-    <div className="overview-lower">
-      <div className="panel result-highlight"><div className="panel-heading"><div><span className="eyebrow">Strongest point-RUL result</span><h3>A targeted gain at cycle 100</h3></div><span className="gain-badge"><ArrowDownRight size={14} /> 12.2% lower MAE</span></div><p>Physics/protocol Ridge compared with the stored CatBoost baseline on the same 43 held-out EOL cells.</p><div className="compare-bars"><div className="compare-row"><span>Baseline · CatBoost</span><div className="bar-track"><i style={{ width: '74%' }} /></div><b>{fmt(base100?.mae)} <small>cycles</small></b></div><div className="compare-row"><span>Hybrid · Ridge</span><div className="bar-track highlight"><i style={{ width: '65%' }} /></div><b>{fmt(r100?.mae)} <small>cycles</small></b></div></div><button className="text-link" onClick={() => navigate('evaluation')}>Inspect the paired evaluation <ChevronRight size={14} /></button></div>
-      <div className="panel cohort-panel"><div className="panel-heading"><div><span className="eyebrow">Cohort at a glance</span><h3>124 canonical MATR cells</h3></div><span className="outline-chip">Severson 2019</span></div><div className="cohort-visual"><div className="cohort-number"><strong>43</strong><span>observed EOL</span></div><div className="cohort-bar"><i /></div><div className="cohort-number muted"><strong>81</strong><span>right-censored</span></div></div><div className="cohort-note"><span className="warning-marker">!</span><span>Every observed EOL event is from the June 2017 batch. Cell-wise CV does not test held-out-batch transfer.</span></div><button className="text-link" onClick={() => navigate('datasets')}>Open dataset details <ChevronRight size={14} /></button></div>
-    </div>
-    <div className="section-endnote"><span>01 / 06</span><span>Begin with the system path, then inspect data, architectures, and evaluation evidence.</span></div>
+    <div className="landing-scroll-cue"><span>Scroll to explore</span><i /></div>
   </section>;
 }
 
@@ -171,8 +161,16 @@ function ModelSection() {
   const selected = modelCatalog.find((model) => model.id === selectedId) ?? modelCatalog[0];
   const selectCategory = (value: typeof category) => { setCategory(value); const first = modelCatalog.find((item) => value === 'All' || item.category === value); if (first) setSelectedId(first.id); };
   return <section className="page-section" id="models">
-    <SectionHeading number="04" eyebrow="Model architecture lab" title="Inspect the computation, not just the name" body="Choose an implemented model to inspect its input, actual component sequence, outputs, evidence status, and known limitations." />
-    <div className="model-lab-layout">
+    <SectionHeading number="02" eyebrow="The model approach" title="Three ideas for more trustworthy estimates" body="The research compares familiar baselines with models that learn battery history, charging behavior, and sensor reliability." />
+    <div className="model-showcase-grid">
+      <article className="model-showcase-card"><span className="showcase-count">01 · LEARN FROM SIGNALS</span><div className="showcase-card-icon"><BrainCircuit size={20} /></div><h3>Sequence learning + survival analysis</h3><p>A CNN-LSTM learns patterns within cell curves and across cycles. DeepSurv includes batteries whose end of life was not observed.</p><div className="showcase-value"><strong>Why it matters</strong><span>Uses censored battery histories instead of discarding them.</span></div></article>
+      <article className="model-showcase-card featured"><span className="showcase-count">02 · USE CHARGING CONTEXT</span><div className="showcase-card-icon"><Activity size={20} /></div><h3>Protocol-aware hybrid prediction</h3><p>Combines early measured history with voltage-capacity curve shape and charging-protocol descriptors.</p><div className="showcase-value"><strong>Measured benefit</strong><span>12.2% lower RUL MAE at cycle 100 than the matched CatBoost baseline.</span></div></article>
+      <article className="model-showcase-card"><span className="showcase-count">03 · CHECK THE EVIDENCE</span><div className="showcase-card-icon"><ShieldCheck size={20} /></div><h3>Sensor trust and decision gating</h3><p>Quality checks and anomaly evidence inform when the system should predict, flag, verify, or abstain.</p><div className="showcase-value"><strong>Why it matters</strong><span>An estimate can be withheld when supporting evidence is weak.</span></div></article>
+    </div>
+    <div className="baseline-note"><span className="baseline-note-mark"><Layers3 size={16} /></span><p><strong>Baselines keep the comparison honest.</strong> Ridge, Random Forest, Extra Trees, CatBoost, and XGBoost show whether added model complexity improves a specific task.</p></div>
+    <details className="research-accordion model-detail-accordion">
+      <summary><span><strong>Explore individual models</strong><small>Architecture diagrams, sample outputs, training details, and source files</small></span><ChevronDown size={17} /></summary>
+      <div className="model-lab-layout">
       <aside className="model-picker panel"><div className="eyebrow">Model library</div><div className="filter-pills">{(['All', 'Baseline', 'Developed', 'System'] as const).map((item) => <button key={item} className={category === item ? 'active' : ''} onClick={() => selectCategory(item)}>{item}</button>)}</div><div className="model-list">{available.map((model) => <button className={`model-choice ${selected.id === model.id ? 'active' : ''}`} key={model.id} onClick={() => setSelectedId(model.id)}><span className={`model-category-dot ${model.category.toLowerCase()}`} /><span className="model-choice-main"><strong>{model.name}</strong><small>{model.status}</small></span><ChevronRight size={15} /></button>)}</div><div className="model-picker-note"><BookOpen size={14} /><span>Architecture facts are traced to source code and recorded configuration. Baseline tree topology is illustrative.</span></div></aside>
       <div className="model-detail-column">
         <div className="panel model-overview"><div className="model-title-row"><div><span className="eyebrow">{selected.category} model · {selected.status}</span><h3>{selected.name}</h3></div><span className={`model-badge ${selected.category.toLowerCase()}`}>{selected.category}</span></div><p>{selected.objective}</p><div className="io-columns"><div><span className="io-title"><ArrowDownRight size={14} /> INPUT</span><ul>{selected.inputs.map((item) => <li key={item}>{item}</li>)}</ul></div><div><span className="io-title output"><ArrowUpRight size={14} /> OUTPUT</span><ul>{selected.outputs.map((item) => <li key={item}>{item}</li>)}</ul></div></div><div className="training-strip"><Cpu size={15} /><div><strong>Training / configuration</strong><span>{selected.training}</span></div></div></div>
@@ -182,8 +180,10 @@ function ModelSection() {
         {selected.id === 'physics-aft' && selected.example && <AftPredictionExample example={selected.example} />}
         {selected.example && ['physics-ridge','physics-catboost'].includes(selected.id) && <PredictionExample model={selected} />}
       </div>
-    </div>
-    <div className="section-endnote"><span>04 / 06</span><span>For trained models, diagrams follow executable code. Baseline tree diagrams show algorithm flow, not fitted tree structure.</span></div>
+      </div>
+      <div className="section-endnote"><span>MODEL DETAIL</span><span>Trained model diagrams follow executable code; tree diagrams show algorithm flow, not fitted tree structure.</span></div>
+    </details>
+    <div className="section-endnote"><span>02 / 04</span><span>Reported gains are task-specific and still need validation on new batches.</span></div>
   </section>;
 }
 
@@ -220,14 +220,16 @@ function EvaluationSection() {
   const trainRows = data.trainingSeries.filter((row) => row.phase === trainingPhase && row[trainingPhase === 'autoencoder' ? 'train_masked_mse' : 'train_cox_npll'] != null);
   const shapRows = data.shap.filter((row) => row.model === shapChoice).slice(0, 8).map((row) => ({ feature: row.feature, value: num(row.mean_abs_shap) }));
   return <section className="page-section" id="evaluation">
-    <SectionHeading number="06" eyebrow="Experimental results" title="Compare models on the target they were built for" body="Switch the score view to compare matching tasks and validation cohorts. The chart and table use stored repository metrics." />
+    <SectionHeading number="03" eyebrow="Measured results" title="See where the models help—and where they do not" body="Compare like-for-like tasks using stored held-out results. Choose an evaluation below to see model scores for that specific dataset and target." />
     <div className="evaluation-controls panel"><div className="select-wrap"><span className="eyebrow">Evaluation slice</span><select value={selected} onChange={(event) => { const value = event.target.value; setSelected(value); if (value === 'Synthetic anomaly') setMetric('f1'); else if (metric === 'precision' || metric === 'recall' || metric === 'f1' || metric === 'pr_auc') setMetric('mae'); }}>{evaluationOptions.map((item) => <option key={item}>{item}</option>)}</select><ChevronDown size={15} /></div><div className="metric-switch"><span>Chart metric</span>{metricChoices.map((item) => <button key={item} className={effectiveMetric === item ? 'active' : ''} onClick={() => setMetric(item)}>{item.toUpperCase()}</button>)}</div><span className="split-chip"><ShieldCheck size={14} /> Cell / battery grouped validation</span></div>
-    <div className="results-grid"><div className="panel score-chart-panel"><div className="panel-heading"><div><span className="eyebrow">Out-of-fold scores</span><h3>{selected}</h3></div><span className="outline-chip">{isAnomaly || isR2 ? 'Higher is better' : 'Lower is better'}</span></div><div className="chart-area score-chart"><ResponsiveContainer width="100%" height="100%"><BarChart data={chartRows} layout="vertical" margin={{ top: 5, right: 26, left: 18, bottom: 5 }}><CartesianGrid stroke="#26313b" horizontal={false} /><XAxis type="number" tick={{ fill: '#8493a2', fontSize: 10 }} axisLine={false} tickLine={false} /><YAxis type="category" dataKey="name" width={120} tick={{ fill: '#b8c5d1', fontSize: 11 }} axisLine={false} tickLine={false} /><Tooltip content={<ChartTooltip />} /><Bar dataKey="score" name={effectiveMetric.toUpperCase()} radius={[0, 5, 5, 0]}>{chartRows.map((row, index) => <Cell key={row.full} fill={row.full.includes('PhysicsProtocol') ? '#b5e47d' : COLORS[index % COLORS.length]} />)}</Bar></BarChart></ResponsiveContainer></div><p className="chart-footnote">{isAnomaly ? 'Synthetic corruption labels only; do not interpret as real sensor-fault validation.' : isR2 ? 'R² can be negative when predictions are worse than a constant mean estimate.' : 'Error units follow the selected target. Different datasets and label definitions are not pooled.'}</p></div>
-      <div className="panel metric-table-panel"><div className="panel-heading"><div><span className="eyebrow">Score register</span><h3>Actual evaluation rows</h3></div><Table2 size={17} /></div><div className="table-scroll"><table><thead>{isAnomaly ? <tr><th>Detector</th><th>n</th><th>Precision</th><th>Recall</th><th>F1</th><th>PR-AUC</th><th>TN / FP / FN / TP</th></tr> : <tr><th>Model</th><th>n</th><th>MAE</th><th>RMSE</th><th>R²</th></tr>}</thead><tbody>{rows.map((row, index) => <tr key={`${row.model}-${index}`} className={String(row.model).includes('PhysicsProtocol') ? 'hybrid-row' : ''}><td><span className="table-model-mark" />{row.model}</td><td>{row.n ?? '—'}</td>{isAnomaly ? <><td>{fmt(row.precision, 3)}</td><td>{fmt(row.recall, 3)}</td><td>{fmt(row.f1, 3)}</td><td>{fmt(row.pr_auc, 3)}</td><td className="matrix-cell">{formatConfusion(row.confusion_matrix_tn_fp_fn_tp)}</td></> : <><td>{fmt(row.mae, 3)}</td><td>{fmt(row.rmse, 3)}</td><td>{fmt(row.r2, 3)}</td></>}</tr>)}</tbody></table>{rows.length === 0 && <div className="empty-state">No numeric score is recorded for this slice.</div>}</div></div></div>
-    <div className="analytics-grid"><div className="panel analytics-panel"><div className="panel-heading"><div><span className="eyebrow">Recorded training trace</span><h3>{trainingPhase === 'autoencoder' ? 'Masked reconstruction loss' : 'DeepSurv Cox loss'}</h3></div><div className="filter-pills compact">{(['autoencoder','deepsurv'] as const).map((phase) => <button key={phase} className={trainingPhase === phase ? 'active' : ''} onClick={() => setTrainingPhase(phase)}>{phase === 'autoencoder' ? 'Autoencoder' : 'DeepSurv'}</button>)}</div></div><div className="chart-area training-chart"><ResponsiveContainer width="100%" height="100%"><LineChart data={trainRows} margin={{ top: 10, right: 18, left: -20, bottom: 0 }}><CartesianGrid stroke="#26313b" vertical={false} /><XAxis dataKey="epoch" tick={{ fill: '#8493a2', fontSize: 10 }} axisLine={false} tickLine={false} /><YAxis tick={{ fill: '#8493a2', fontSize: 10 }} axisLine={false} tickLine={false} /><Tooltip content={<ChartTooltip />} /><Line type="monotone" dataKey={trainingPhase === 'autoencoder' ? 'train_masked_mse' : 'train_cox_npll'} name={trainingPhase === 'autoencoder' ? 'Mean masked reconstruction MSE' : 'Mean Cox negative log partial likelihood'} stroke="#b5e47d" dot={false} strokeWidth={2} /></LineChart></ResponsiveContainer></div><div className="chart-footnote">Epoch values are averaged across logged folds. Training logs contain no validation-loss series; plot shows training values only.</div></div>
+    <div className="results-grid"><div className="panel score-chart-panel"><div className="panel-heading"><div><span className="eyebrow">Out-of-fold scores</span><h3>{selected}</h3></div><span className="outline-chip">{isAnomaly || isR2 ? 'Higher is better' : 'Lower is better'}</span></div><div className="chart-area score-chart"><ResponsiveContainer width="100%" height="100%"><BarChart data={chartRows} layout="vertical" margin={{ top: 5, right: 26, left: 18, bottom: 5 }}><CartesianGrid stroke="#26313b" horizontal={false} /><XAxis type="number" tick={{ fill: '#8493a2', fontSize: 10 }} axisLine={false} tickLine={false} /><YAxis type="category" dataKey="name" width={120} tick={{ fill: '#b8c5d1', fontSize: 11 }} axisLine={false} tickLine={false} /><Tooltip content={<ChartTooltip />} /><Bar dataKey="score" name={effectiveMetric.toUpperCase()} radius={[0, 5, 5, 0]}>{chartRows.map((row, index) => <Cell key={row.full} fill={row.full.includes('PhysicsProtocol') ? '#b5e47d' : COLORS[index % COLORS.length]} />)}</Bar></BarChart></ResponsiveContainer></div><p className="chart-footnote">{isAnomaly ? 'Synthetic corruption labels only; do not interpret as real sensor-fault validation.' : isR2 ? 'R² can be negative when predictions are worse than a constant mean estimate.' : 'Error units follow the selected target. Different datasets and label definitions are not pooled.'}</p></div></div>
+    <details className="research-accordion results-detail-accordion"><summary><span><strong>View all model scores</strong><small>Detailed errors and sample counts for the selected evaluation</small></span><ChevronDown size={17} /></summary>
+      <div className="panel metric-table-panel"><div className="panel-heading"><div><span className="eyebrow">Score register</span><h3>Actual evaluation rows</h3></div><Table2 size={17} /></div><div className="table-scroll"><table><thead>{isAnomaly ? <tr><th>Detector</th><th>n</th><th>Precision</th><th>Recall</th><th>F1</th><th>PR-AUC</th><th>TN / FP / FN / TP</th></tr> : <tr><th>Model</th><th>n</th><th>MAE</th><th>RMSE</th><th>R²</th></tr>}</thead><tbody>{rows.map((row, index) => <tr key={`${row.model}-${index}`} className={String(row.model).includes('PhysicsProtocol') ? 'hybrid-row' : ''}><td><span className="table-model-mark" />{row.model}</td><td>{row.n ?? '—'}</td>{isAnomaly ? <><td>{fmt(row.precision, 3)}</td><td>{fmt(row.recall, 3)}</td><td>{fmt(row.f1, 3)}</td><td>{fmt(row.pr_auc, 3)}</td><td className="matrix-cell">{formatConfusion(row.confusion_matrix_tn_fp_fn_tp)}</td></> : <><td>{fmt(row.mae, 3)}</td><td>{fmt(row.rmse, 3)}</td><td>{fmt(row.r2, 3)}</td></>}</tr>)}</tbody></table>{rows.length === 0 && <div className="empty-state">No numeric score is recorded for this slice.</div>}</div></div>
+    </details>
+    <details className="research-accordion results-detail-accordion"><summary><span><strong>More research evidence</strong><small>Training progress, feature attribution, cross-dataset checks, and simulated sensor faults</small></span><ChevronDown size={17} /></summary><div className="analytics-grid"><div className="panel analytics-panel"><div className="panel-heading"><div><span className="eyebrow">Recorded training trace</span><h3>{trainingPhase === 'autoencoder' ? 'Masked reconstruction loss' : 'DeepSurv Cox loss'}</h3></div><div className="filter-pills compact">{(['autoencoder','deepsurv'] as const).map((phase) => <button key={phase} className={trainingPhase === phase ? 'active' : ''} onClick={() => setTrainingPhase(phase)}>{phase === 'autoencoder' ? 'Autoencoder' : 'DeepSurv'}</button>)}</div></div><div className="chart-area training-chart"><ResponsiveContainer width="100%" height="100%"><LineChart data={trainRows} margin={{ top: 10, right: 18, left: -20, bottom: 0 }}><CartesianGrid stroke="#26313b" vertical={false} /><XAxis dataKey="epoch" tick={{ fill: '#8493a2', fontSize: 10 }} axisLine={false} tickLine={false} /><YAxis tick={{ fill: '#8493a2', fontSize: 10 }} axisLine={false} tickLine={false} /><Tooltip content={<ChartTooltip />} /><Line type="monotone" dataKey={trainingPhase === 'autoencoder' ? 'train_masked_mse' : 'train_cox_npll'} name={trainingPhase === 'autoencoder' ? 'Mean masked reconstruction MSE' : 'Mean Cox negative log partial likelihood'} stroke="#b5e47d" dot={false} strokeWidth={2} /></LineChart></ResponsiveContainer></div><div className="chart-footnote">Epoch values are averaged across logged folds. Training logs contain no validation-loss series; plot shows training values only.</div></div>
       <div className="panel analytics-panel shap-panel"><div className="panel-heading"><div><span className="eyebrow">Computed SHAP values</span><h3>Feature attribution comparison</h3></div><select className="mini-select" value={shapChoice} onChange={(event) => setShapChoice(event.target.value)}>{['MATR SoH XGBoost','MATR SoH CatBoost','MATR RUL XGBoost','MATR RUL CatBoost','NASA SoH XGBoost','NASA SoH CatBoost'].map((value) => <option key={value}>{value}</option>)}</select></div><div className="chart-area shap-chart"><ResponsiveContainer width="100%" height="100%"><BarChart data={shapRows} layout="vertical" margin={{ top: 4, right: 18, left: 18, bottom: 2 }}><CartesianGrid stroke="#26313b" horizontal={false} /><XAxis type="number" tick={{ fill: '#8493a2', fontSize: 10 }} axisLine={false} tickLine={false} /><YAxis type="category" dataKey="feature" width={148} tick={{ fill: '#b8c5d1', fontSize: 10 }} axisLine={false} tickLine={false} /><Tooltip content={<ChartTooltip />} /><Bar dataKey="value" name="mean |SHAP|" fill="#74c7b1" radius={[0, 4, 4, 0]} /></BarChart></ResponsiveContainer></div><div className="chart-footnote">Attribution values describe this fitted model and feature set; they are not causal effects or predicted targets. The protocol hybrid has no recorded SHAP file.</div></div></div>
-    <div className="cross-anomaly-grid"><CrossDomainPanel /><AnomalyPanel /></div>
-    <div className="section-endnote"><span>06 / 07</span><span>Actual scores are snapshot values. Deep model examples and training traces are offline evaluation records, not a live inference service.</span></div>
+    <div className="cross-anomaly-grid"><CrossDomainPanel /><AnomalyPanel /></div></details>
+    <div className="section-endnote"><span>03 / 04</span><span>Results are from offline evaluation. The anomaly test uses simulated faults, not observed field failures.</span></div>
   </section>;
 }
 
@@ -300,6 +302,20 @@ function CrossDomainPanel() {
 function AnomalyPanel() {
   const rows = data.anomalyScores.filter((row) => row.status === 'retained_phase2_synthetic_evaluation').slice(0, 3);
   return <div className="panel side-result-panel"><div className="panel-heading"><div><span className="eyebrow">Anomaly detection</span><h3>Controlled corruption only</h3></div><ShieldCheck size={16} /></div><div className="anomaly-cards">{rows.map((row) => <div key={row.model}><span>{row.model}</span><strong>F1 {fmt(row.f1, 3)}</strong><small>PR-AUC {fmt(row.pr_auc, 3)} · n={num(row.n_records)}</small></div>)}</div><p className="chart-footnote">Labels are synthetic sensor faults on copied source measurements. They do not establish real-world fault-detection performance.</p></div>;
+}
+
+function ResearchSection() {
+  return <section className="page-section research-section" id="research">
+    <SectionHeading number="04" eyebrow="For a closer look" title="The evidence behind the showcase" body="Open a topic only when you want the study setup, dataset counts, model definitions, or source details." />
+    <div className="research-limit-strip"><span className="warning-marker">!</span><p><strong>Current study limits:</strong> all observed MATR end-of-life cells come from one batch; anomaly labels are simulated; and the dashboard reports research results, not field-validated performance.</p></div>
+    <div className="research-detail-list">
+      <details className="research-accordion"><summary><span><strong>Datasets and study population</strong><small>What data were used and how the battery cohort is formed</small></span><ChevronDown size={17} /></summary><DatasetSection /></details>
+      <details className="research-accordion"><summary><span><strong>How the models were developed</strong><small>Data preparation, model training, and cell-wise validation</small></span><ChevronDown size={17} /></summary><WorkflowSection /></details>
+      <details className="research-accordion"><summary><span><strong>What the estimates and scores mean</strong><small>SoH, RUL, lifetime, survival risk, and evaluation measures</small></span><ChevronDown size={17} /></summary><MetricsSection /></details>
+      <details className="research-accordion"><summary><span><strong>Evidence, sources, and limitations</strong><small>Trace results to project files and review interpretation limits</small></span><ChevronDown size={17} /></summary><EvidenceSection /></details>
+    </div>
+    <div className="section-endnote"><span>RESEARCH NOTES</span><span>Comparisons are kept within their dataset, target definition, and validation setup.</span></div>
+  </section>;
 }
 
 function EvidenceSection() {

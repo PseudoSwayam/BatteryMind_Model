@@ -28,4 +28,8 @@ This writes `src/data/projectData.json`. It includes summarized dataset metadata
 
 See `project-knowledge.md` for model/task status and source traceability. The CNN-LSTM/DeepSurv diagram reconstructs executable layer definitions. Tree model diagrams represent algorithm flow because fitted tree topology is not published as a layer graph. Illustrative workflow diagrams are labeled separately from model inference. Missing values or unavailable artifacts are presented as unavailable rather than estimated.
 
+For a plain-language page-by-page walkthrough, see [`presentation-script.md`](presentation-script.md).
+
 The interface can be hosted as static files. No `.env` file or backend is required.
+
+The landing hero uses a full-screen Three.js particle field: three continuously flowing, interwoven charge-signal ribbons on the light product background, with a quiet center for the headline. It is an illustration, not a measured battery trace. The scene pauses when it is offscreen, respects reduced-motion settings, and has a static light gradient fallback if WebGL is unavailable.
