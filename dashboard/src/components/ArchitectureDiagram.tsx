@@ -8,13 +8,13 @@ interface Props {
   interactive?: boolean;
 }
 
-const tones: Record<string, string> = {
-  input: '#142d2b',
-  conv: '#192b3b',
-  sequence: '#2a263d',
-  head: '#273629',
-  output: '#35301f',
-  neutral: '#202833',
+const tones: Record<string, { fill: string; stroke: string }> = {
+  input: { fill: '#e5f3ef', stroke: '#c6e2d9' },
+  conv: { fill: '#e9f2f8', stroke: '#caddea' },
+  sequence: { fill: '#f0edf8', stroke: '#dcd4ed' },
+  head: { fill: '#edf4e9', stroke: '#d5e4c9' },
+  output: { fill: '#f8f1e6', stroke: '#eadcc4' },
+  neutral: { fill: '#edf2f4', stroke: '#d7e2e7' },
 };
 
 export function ArchitectureDiagram({ spec, title, interactive = true }: Props) {
@@ -38,7 +38,7 @@ export function ArchitectureDiagram({ spec, title, interactive = true }: Props) 
         <svg viewBox={`0 0 ${spec.width} ${spec.height}`} role="img" aria-label={`${title} architecture diagram`}>
           <defs>
             <marker id="arrow-head" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto">
-              <path d="M0,0 L8,4 L0,8 z" fill="#718295" />
+              <path d="M0,0 L8,4 L0,8 z" fill="#8ba0aa" />
             </marker>
           </defs>
           <g transform={`translate(${(1 - scale) * spec.width / 2} ${(1 - scale) * spec.height / 2}) scale(${scale})`}>
@@ -57,7 +57,7 @@ export function ArchitectureDiagram({ spec, title, interactive = true }: Props) 
                 ? `M ${startX} ${fy} L ${endX} ${ty}`
                 : `M ${startX} ${fy} C ${midX} ${fy}, ${midX} ${ty}, ${endX} ${ty}`;
               return <g key={`${link.from}-${link.to}-${index}`}>
-                <path d={path} fill="none" stroke={link.dashed ? '#536375' : '#718295'} strokeWidth="1.6" strokeDasharray={link.dashed ? '5 5' : undefined} markerEnd="url(#arrow-head)" />
+                <path d={path} fill="none" stroke={link.dashed ? '#a8bbc3' : '#8ba0aa'} strokeWidth="1.6" strokeDasharray={link.dashed ? '5 5' : undefined} markerEnd="url(#arrow-head)" />
                 {link.label && <text x={midX} y={(fy + ty) / 2 - 9} textAnchor="middle" className="diagram-link-label">{link.label}</text>}
               </g>;
             })}
@@ -68,7 +68,7 @@ export function ArchitectureDiagram({ spec, title, interactive = true }: Props) 
                 className={`diagram-node ${interactive ? 'clickable' : ''} ${active ? 'active' : ''}`}
                 onClick={() => interactive && setSelectedId(item.id)}
                 onKeyDown={(event) => { if (interactive && (event.key === 'Enter' || event.key === ' ')) { event.preventDefault(); setSelectedId(item.id); } }}>
-                <rect x={item.x} y={item.y} width={item.w} height={item.h} rx="12" fill={tones[item.tone ?? 'neutral']} stroke={active ? '#b5e47d' : '#344251'} strokeWidth={active ? 2 : 1} />
+                <rect x={item.x} y={item.y} width={item.w} height={item.h} rx="12" fill={tones[item.tone ?? 'neutral'].fill} stroke={active ? '#238777' : tones[item.tone ?? 'neutral'].stroke} strokeWidth={active ? 2 : 1} />
                 <text x={item.x + 13} y={item.y + 25} className="diagram-node-title">{item.label}</text>
                 <text x={item.x + 13} y={item.y + 48} className="diagram-node-sub">{item.sub}</text>
               </g>;
