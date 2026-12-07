@@ -1,6 +1,6 @@
 import { lazy, Suspense, useEffect, useMemo, useState } from 'react';
 import {
-  Activity, ArrowDownRight, ArrowUpRight, BatteryCharging, BookOpen,
+  Activity, ArrowDownRight, ArrowUpRight, BatteryCharging, BookOpen, FlaskConical,
   BrainCircuit, ChevronDown, ChevronRight, CircleHelp, Cpu, Database,
   ExternalLink, FileSearch, Gauge, GitBranch, Layers3, Menu,
   Network, Search, ShieldCheck, Table2, X,
@@ -12,6 +12,7 @@ import {
 import snapshotJson from './data/projectData.json';
 import { modelCatalog } from './data/models';
 import { ArchitectureDiagram } from './components/ArchitectureDiagram';
+import ModelPlayground from './components/ModelPlayground';
 import type { MetricRow, ModelSpec, ProjectSnapshot } from './types/project';
 
 const data = snapshotJson as unknown as ProjectSnapshot;
@@ -19,6 +20,7 @@ const BatteryHeroScene = lazy(() => import('../gl/index').then(({ GL }) => ({ de
 const nav = [
   { id: 'overview', label: 'Showcase', icon: Gauge },
   { id: 'models', label: 'Model approach', icon: Layers3 },
+  { id: 'playground', label: 'Model Playground', icon: FlaskConical },
   { id: 'evaluation', label: 'Results', icon: Activity },
   { id: 'research', label: 'Research details', icon: BookOpen },
 ];
@@ -73,6 +75,7 @@ function App() {
       <div className="content-wrap">
         <OverviewSection navigate={navigate} />
         <ModelSection />
+        <ModelPlayground />
         <EvaluationSection />
         <ResearchSection />
         <footer className="page-footer"><div className="brand-mark small"><BatteryCharging size={15} /></div><span>BatteryMind · model showcase</span><span className="footer-divider" /> <span>Results from offline research evaluation</span><button onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}>Back to top ↑</button></footer>
@@ -91,7 +94,7 @@ function OverviewSection({ navigate }: { navigate: (id: string) => void }) {
     <div className="landing-hero-copy">
       <div className="hero-kicker"><span className="kicker-dot" /> BATTERYMIND · BATTERY HEALTH RESEARCH</div>
       <h1>See battery life<br /><span>in a new light.</span></h1>
-      <p>Explore how early cycle behavior and charging signals can support battery health, lifetime estimates, and more careful decisions.</p>
+      <p>BatteryMind helps battery researchers and fleet teams estimate State of Health, Remaining Useful Life, and early-life lifetime—then review sensor quality, uncertainty, and evidence before acting.</p>
       <div className="hero-actions"><button className="primary-button" onClick={() => navigate('models')}><Layers3 size={16} /> Explore the models <ArrowDownRight size={15} /></button><button className="quiet-button" onClick={() => navigate('evaluation')}>View measured results <ChevronRight size={15} /></button></div>
       <div className="landing-proof"><span className="status-dot" /> 124 MATR research cells <i /> Cell-wise offline evaluation</div>
     </div>
@@ -164,7 +167,7 @@ function ModelSection() {
     <SectionHeading number="02" eyebrow="The model approach" title="Three ideas for more trustworthy estimates" body="The research compares familiar baselines with models that learn battery history, charging behavior, and sensor reliability." />
     <div className="model-showcase-grid">
       <article className="model-showcase-card"><span className="showcase-count">01 · LEARN FROM SIGNALS</span><div className="showcase-card-icon"><BrainCircuit size={20} /></div><h3>Sequence learning + survival analysis</h3><p>A CNN-LSTM learns patterns within cell curves and across cycles. DeepSurv includes batteries whose end of life was not observed.</p><div className="showcase-value"><strong>Why it matters</strong><span>Uses censored battery histories instead of discarding them.</span></div></article>
-      <article className="model-showcase-card featured"><span className="showcase-count">02 · USE CHARGING CONTEXT</span><div className="showcase-card-icon"><Activity size={20} /></div><h3>Protocol-aware hybrid prediction</h3><p>Combines early measured history with voltage-capacity curve shape and charging-protocol descriptors.</p><div className="showcase-value"><strong>Measured benefit</strong><span>12.2% lower RUL MAE at cycle 100 than the matched CatBoost baseline.</span></div></article>
+      <article className="model-showcase-card featured"><span className="showcase-count">02 · USE CHARGING CONTEXT</span><div className="showcase-card-icon"><Activity size={20} /></div><h3>Protocol-aware hybrid prediction</h3><p>Combines early measured history with voltage-capacity curve shape and charging-protocol descriptors.</p><div className="showcase-value"><strong>One measured result · MATR RUL at cycle 100</strong><span>Physics/protocol Ridge point head: MAE 32.23 cycles vs standard CatBoost: 36.73 cycles (43 held-out EOL cells). That is 12.2% lower MAE. Hybrid CatBoost scored 41.65 cycles and did not improve over CatBoost.</span></div></article>
       <article className="model-showcase-card"><span className="showcase-count">03 · CHECK THE EVIDENCE</span><div className="showcase-card-icon"><ShieldCheck size={20} /></div><h3>Sensor trust and decision gating</h3><p>Quality checks and anomaly evidence inform when the system should predict, flag, verify, or abstain.</p><div className="showcase-value"><strong>Why it matters</strong><span>An estimate can be withheld when supporting evidence is weak.</span></div></article>
     </div>
     <div className="baseline-note"><span className="baseline-note-mark"><Layers3 size={16} /></span><p><strong>Baselines keep the comparison honest.</strong> Ridge, Random Forest, Extra Trees, CatBoost, and XGBoost show whether added model complexity improves a specific task.</p></div>

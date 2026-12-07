@@ -6,6 +6,29 @@ BatteryMind is a research proof of concept for battery SoH, RUL, early-life cycl
 
 An offline React/Vite dashboard explores the datasets, baselines, trained models, architectures, metrics, training logs, and known limits using a checked-in evidence snapshot. It does not load raw datasets or model weights. See [`dashboard/README.md`](dashboard/README.md) for setup, run, build, and snapshot regeneration commands; the repository evidence map is [`dashboard/project-knowledge.md`](dashboard/project-knowledge.md).
 
+## Live Model Playground (FastAPI + React)
+
+The dashboard includes a Model Playground backed by saved NASA and MATR artifacts and measured records. It supports the NASA Ames B0005/B0006/B0007/B0018 cohort, the published 124-cell MATR cohort, stored SoH/RUL baselines, 50/100/150-cycle MATR lifetime models, physics/protocol point heads, the CNN-LSTM reconstruction model, and DeepSurv relative risk. Models without a loadable artifact or inference path are not advertised as live.
+
+Create `dashboard/.env.local` from `dashboard/.env.example` only if the API is hosted at a non-default URL. Start the API and frontend in separate terminals from the repository root:
+
+```powershell
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+.\.venv\Scripts\python.exe -m uvicorn api.main:app --host 127.0.0.1 --port 8000
+```
+
+```powershell
+cd dashboard
+npm install
+npm run dev -- --host 127.0.0.1
+```
+
+Open `http://127.0.0.1:5173/` and choose **Model Playground**. Swagger documentation is at `http://127.0.0.1:8000/docs`. The API loads saved artifacts and prepared MATR tables once at startup; it does not retrain models or load the 1.4 GB raw time-series CSV. Sequence inference and SensorTrust use the existing measured/resampled tensor.
+
+The selected sample uses a final all-cell fit for the live prediction demonstration; its cell may have appeared in that final fit. The chart and metrics labelled held-out use saved cell-grouped out-of-fold predictions. Actual RUL is displayed only for observed EOL cells; censored cells do not have a known remaining-life label. NASA standard models use their recorded 18-feature SoH and 11-feature RUL schemas; NASA RUL training includes the three event-observed cells, while SoH uses all four cells. DeepSurv emits relative risk, not cycle RUL. SensorTrust calls the repository's existing heuristic validation and decision functions on measured MATR curves; its score is not calibrated uncertainty. Mendeley processed records exist, but there is no matching loadable trained artifact in this checkout, so Mendeley is not offered for live inference.
+
+The 12.2% result is specifically the 100-cycle MATR RUL **physics/protocol Ridge point head** versus standard CatBoost: 32.23 versus 36.73 cycles MAE on 43 paired held-out EOL cells. The corresponding physics/protocol CatBoost head had MAE 41.65 and did not improve on that CatBoost baseline. See [`results/reports/baseline_and_hybrid_model_evaluation.md`](results/reports/baseline_and_hybrid_model_evaluation.md).
+
 ## Environment setup
 
 The project uses Python 3.11. Create the isolated project environment while reusing the existing numerical packages, then install the pinned project dependencies:
