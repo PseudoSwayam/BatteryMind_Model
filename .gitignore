@@ -77,8 +77,13 @@ results/
 *.log
 *.tmp
 *.temp
+catboost_info/
 
 # Interactive research explorer build artifacts
 dashboard/node_modules/
 dashboard/dist/
 dashboard/tsconfig.tsbuildinfo
+
+# Browser-test artifacts
+dashboard/test-results/
+dashboard/playwright-report/

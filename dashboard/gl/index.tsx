@@ -110,16 +110,16 @@ function ChargeField() {
               float filamentPath = 0.11 * sin(vPhase * 0.72 + vStrand * 1.7);
               float filament = exp(-pow((vAcross - filamentPath) * 11.0, 2.0));
               float silkGrain = 0.5 + 0.5 * sin(vPhase * 17.0 + vAcross * 42.0 + vStrand * 2.0);
-              vec3 graphite = vec3(0.58, 0.72, 0.75);
-              vec3 ocean = vec3(0.61, 0.79, 0.81);
-              vec3 teal = vec3(0.37, 0.68, 0.62);
-              vec3 pearl = vec3(0.84, 0.96, 0.87);
+              vec3 graphite = vec3(0.29, 0.23, 0.17);
+              vec3 ocean = vec3(0.47, 0.36, 0.25);
+              vec3 teal = vec3(0.68, 0.52, 0.34);
+              vec3 pearl = vec3(0.91, 0.79, 0.59);
               vec3 color = mix(graphite, ocean, face * 0.88);
               color = mix(color, teal, centerGlow * 0.42 + vPulse * 0.68);
               color = mix(color, pearl, filament * (0.16 + 0.56 * vPulse));
               color = mix(color, pearl, edgeRail * 0.64);
-              color += vec3(0.025, 0.035, 0.035) * silkGrain * face;
-              float alpha = edge * (0.24 + 0.05 * face + 0.08 * centerGlow + 0.10 * vPulse);
+              color += vec3(0.025, 0.018, 0.012) * silkGrain * face;
+              float alpha = edge * (0.18 + 0.04 * face + 0.07 * centerGlow + 0.11 * vPulse);
               gl_FragColor = vec4(color, alpha);
             }`}
           side={THREE.DoubleSide}
@@ -144,8 +144,8 @@ function ChargeField() {
             float distanceToCenter = length(uv);
             if (distanceToCenter > 0.5) discard;
             float bead = 1.0 - smoothstep(0.12, 0.5, distanceToCenter);
-            vec3 color = mix(vec3(0.53, 0.68, 0.71), vec3(0.61, 0.82, 0.72), vPulse);
-            float alpha = bead * (0.03 + 0.18 * vPulse) * (1.0 - smoothstep(0.32, 0.5, abs(vAcross)));
+            vec3 color = mix(vec3(0.47, 0.36, 0.25), vec3(0.78, 0.61, 0.39), vPulse);
+            float alpha = bead * (0.035 + 0.2 * vPulse) * (1.0 - smoothstep(0.32, 0.5, abs(vAcross)));
             gl_FragColor = vec4(color, alpha);
           }`}
       />
@@ -157,7 +157,7 @@ function ChargeField() {
 function Scene() {
   return (
     <>
-      <color attach="background" args={["#f4f8fa"]} />
+      <color attach="background" args={["#f4ede3"]} />
       <ChargeField />
     </>
   );

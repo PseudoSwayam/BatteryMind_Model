@@ -11,7 +11,7 @@ type MetricMap = Record<string, number>;
 type Model = {
   id: string; name: string; task: string; dataset: string; dataset_id: string; input_type: string;
   features: string[]; metrics: MetricMap; target_definition: string;
-  split_strategy: string; observation_window_cycles?: number; landmark?: number;
+  split_strategy: string; observation_window_cycles?: number; landmark?: number; supported_landmarks?: number[];
 };
 type Dataset = { id: string; name: string; cells: number; observed_eol: number; right_censored: number };
 type CellSummary = {
@@ -20,11 +20,18 @@ type CellSummary = {
 };
 type CellDetail = { cell_id: string; event_observed: boolean; cycle_options: number[] };
 type PredictResult = {
-  model_id: string; model: string; task: string; prediction: number; unit: string; prediction_label?: string; actual: number | null;
+  model_id: string; model: string; task: string; prediction: number | null; unit: string; prediction_label?: string; actual: number | null;
   absolute_error: number | null; cell_id: string | null; cycle_index: number | null;
   features_used?: string[]; feature_count?: number; source: string; metrics: MetricMap;
   evaluation_warning?: string; interpretation?: string; anomaly_cycles?: number;
   cycles_scored?: number; anomaly_threshold?: number;
+  trajectory?: Array<{ cycle_index: number; observed_capacity_ah: number | null; predicted_capacity_median_ah: number | null; capacity_p10_ah: number | null; capacity_p90_ah: number | null }>;
+  rul_p10_cycles?: number | null; rul_p90_cycles?: number | null; trajectory_status?: string; rul_status?: string;
+  survival_crossing_probability_model_implied?: number; forecast_horizon_cycles?: number;
+  decision?: string; decision_reasons?: string[]; ood_status?: string; ood_score?: number | null;
+  ood_threshold?: number | null; ood_method?: string; uncertainty_method?: string;
+  sensor_quality_source_cycle?: number;
+  sensor_evidence_status?: string; sensor_quality?: { sensor_quality_score: number; reliability_class: string } | null;
 };
 type Evaluation = {
   points: Array<{ cycle_index: number | null; actual: number | null; predicted: number | null; absolute_error?: number | null; fold?: number | null }>;
@@ -155,7 +162,7 @@ export default function ModelPlayground() {
   }, [datasetId, cellId, modelId]);
 
   useEffect(() => {
-    if (!model || !cellId || model.input_type === 'sequence') { setFeatures({}); return; }
+    if (!model || !cellId || model.input_type === 'sequence' || model.input_type === 'cpdt_trajectory') { setFeatures({}); return; }
     let live = true;
     const params = new URLSearchParams({ model_id: model.id, cell_id: cellId, dataset_id: datasetId });
     if (model.task === 'early_life') params.set('observation_window_cycles', String(model.observation_window_cycles));
@@ -195,7 +202,7 @@ export default function ModelPlayground() {
     setLoading(true); setLoadError(''); setResult(null); setEvaluation(null);
     try {
       const body: Record<string, unknown> = { model_id: model.id, dataset_id: datasetId, cell_id: cellId };
-      if (model.input_type !== 'sequence') {
+      if (model.input_type !== 'sequence' && model.input_type !== 'cpdt_trajectory') {
         if (featureError) throw new Error(featureError);
         if (Object.keys(features).length !== model.features.length) throw new Error('Load a dataset observation before prediction.');
         if (featuresEdited) body.features = features;
@@ -232,7 +239,7 @@ export default function ModelPlayground() {
   return <section className="page-section playground-section" id="playground">
     <div className="playground-head">
       <div><span className="eyebrow">Live model testing</span><h2>Model Playground</h2>
-        <p>Run saved BatteryMind models on measured MATR cell data, inspect held-out comparisons, and stress-test sensor evidence.</p>
+        <p>Run saved OJAS models on measured MATR cell data, inspect held-out comparisons, and stress-test sensor evidence.</p>
       </div>
       <div className={`api-status ${health?.status === 'ok' ? 'online' : ''}`}><i />
         {health?.status === 'ok' ? `API ready · ${health.models_loaded} models` : 'API not connected'}
@@ -249,8 +256,8 @@ export default function ModelPlayground() {
         </select></label>
         {model && <div className="model-contract"><div className="contract-title"><span>{taskLabel[model.task]}</span><span className="contract-dot" /></div>
           <p>{model.target_definition}</p>
-          <div className="contract-meta"><span><b>Dataset</b>{model.dataset}</span><span><b>Inputs</b>{model.input_type === 'sequence' ? 'Measured sequence tensor · 100 × 256 × 4' : `${model.features.length} exact trained features`}</span><span><b>Evaluation</b>{model.split_strategy}</span></div>
-          {Object.keys(model.metrics || {}).length > 0 && <div className="stored-metrics">{Object.entries(model.metrics).filter(([key]) => ['mae','rmse','r2','c_index'].includes(key)).map(([key, value]) => <span key={key}><b>{key === 'c_index' ? 'C-index' : key.toUpperCase()}</b>{fmt(value, 3)}</span>)}</div>}
+          <div className="contract-meta"><span><b>Dataset</b>{model.dataset}</span><span><b>Inputs</b>{model.input_type === 'sequence' ? 'Measured sequence tensor · 100 × 256 × 4' : model.input_type === 'cpdt_trajectory' ? 'Measured history through the selected landmark' : `${model.features.length} exact trained features`}</span><span><b>Evaluation</b>{model.split_strategy}</span></div>
+          {Object.keys(model.metrics || {}).length > 0 && <div className="stored-metrics">{Object.entries(model.metrics).filter(([key]) => ['mae','rmse','r2','c_index'].includes(key) || /_(cycle_100)$/.test(key)).map(([key, value]) => <span key={key}><b>{key.replace('mae_cycle_', 'MAE @ ').replace('rmse_cycle_', 'RMSE @ ').replace('c_index_cycle_', 'C-index @ ').replaceAll('_', ' ')}</b>{fmt(value, 3)}</span>)}</div>}
         </div>}
 
         <div className="sample-picker">
@@ -266,11 +273,12 @@ export default function ModelPlayground() {
             {cells.map((item) => <option key={item.cell_id} value={item.cell_id}>{item.cell_id} · {item.batch_id} · {item.event_observed ? 'EOL observed' : 'right-censored'}</option>)}
           </select></label>
           {model?.task === 'early_life' && <div className="window-note"><Activity size={14} /> This trained model uses exactly its first {model.observation_window_cycles} valid measured cycles.</div>}
-          {model?.input_type !== 'sequence' && model?.task !== 'early_life' && <label className="field-label">Measured cycle<select value={cycleIndex} onChange={(event) => setCycleIndex(Number(event.target.value))}>{sortableCycles.map((cycle) => <option key={cycle} value={cycle}>Cycle {cycle}</option>)}</select></label>}
+          {model?.input_type === 'cpdt_trajectory' && <div className="window-note"><Activity size={14} /> CPDT-RUL truncates history at this landmark, uses the MATR 0.88 Ah EOL threshold, and estimates RUL from the future capacity crossing.</div>}
+          {model?.input_type !== 'sequence' && model?.task !== 'early_life' && <label className="field-label">Measured cycle / prediction landmark<select value={cycleIndex} onChange={(event) => setCycleIndex(Number(event.target.value))}>{(model?.input_type === 'cpdt_trajectory' ? (model.supported_landmarks || []).filter((cycle) => sortableCycles.includes(cycle)) : sortableCycles).map((cycle) => <option key={cycle} value={cycle}>Cycle {cycle}</option>)}</select></label>}
           <span className="source-caption">Presets choose actual observed records based on measured SoH at the stated cycle. They are not synthetic battery traces. NASA RUL labels are withheld for its right-censored cell.</span>
         </div>
 
-        {model?.input_type !== 'sequence' && <details className="feature-editor"><summary><span>Review / edit exact model inputs</span><ChevronDown size={15} /></summary>
+        {model?.input_type !== 'sequence' && model?.input_type !== 'cpdt_trajectory' && <details className="feature-editor"><summary><span>Review / edit exact model inputs</span><ChevronDown size={15} /></summary>
           {featureError ? <p className="inline-error">{featureError}</p> : <><p>These are the same engineered fields and order used by the saved training pipeline. No extra feature names are accepted.</p>
             <div className="feature-fields">{manualFeatureNames.map((name) => <label key={name} title={name}>{name}<input type="number" step="any" value={features[name] ?? ''} onChange={(event) => { setFeaturesEdited(true); setFeatures((current) => ({ ...current, [name]: event.target.value === '' ? null : Number(event.target.value) })); }} /></label>)}</div>
           </>}
@@ -286,11 +294,23 @@ export default function ModelPlayground() {
         <div className="panel prediction-panel">
           <div className="panel-heading"><div><span className="eyebrow">03 · Model response</span><h3>{result ? result.model : 'Your prediction will appear here'}</h3></div><BatteryCharging size={20} /></div>
           {result ? <>
-            <div className="prediction-main"><div><span>{result.interpretation ? result.prediction_label : 'Model output'}</span><strong>{fmt(result.prediction, result.task === 'survival_risk' ? 3 : 2)}<small> {result.unit}</small></strong></div>
+            <div className="prediction-main"><div><span>{result.prediction_label || (result.interpretation ? result.model : 'Model output')}</span><strong>{fmt(result.prediction, result.task === 'survival_risk' ? 3 : 2)}<small> {result.unit}</small></strong></div>
               {result.actual != null && <div className="actual-output"><span>Measured reference</span><strong>{fmt(result.actual, 2)}<small> {result.unit}</small></strong></div>}
               {result.absolute_error != null && <div className="error-output"><span>Absolute error</span><strong>{fmt(result.absolute_error, 2)}<small> {result.unit}</small></strong></div>}
             </div>
             {result.interpretation && <p className="prediction-interpretation">{result.interpretation}{result.anomaly_cycles != null ? ` Flagged ${result.anomaly_cycles} of ${result.cycles_scored} scored cycles; stored threshold ${fmt(result.anomaly_threshold, 3)}.` : ''}</p>}
+            {result.trajectory && <>
+              <div className="stored-metrics"><span><b>MC dropout P10–P90</b>{result.rul_p10_cycles == null ? 'No reliable crossing' : `${fmt(result.rul_p10_cycles, 0)}–${fmt(result.rul_p90_cycles, 0)} cycles`}</span><span><b>Evidence decision</b>{result.decision || '—'}</span><span><b>Input shift</b>{result.ood_status || '—'}{result.ood_score != null && result.ood_threshold != null ? ` · score ${fmt(result.ood_score, 1)} / limit ${fmt(result.ood_threshold, 1)}` : ''}</span></div>
+              {result.decision_reasons?.length ? <ul className="decision-reasons">{result.decision_reasons.map((reason, index) => <li key={`${index}-${reason}`}>{reason}</li>)}</ul> : null}
+              <div className="playground-chart"><ResponsiveContainer width="100%" height="100%"><LineChart data={result.trajectory} margin={{ top: 8, right: 14, left: 0, bottom: 8 }}><CartesianGrid stroke="#e4d9ca" vertical={false} /><XAxis dataKey="cycle_index" tick={{ fill: '#9b8a76', fontSize: 10 }} axisLine={false} tickLine={false} /><YAxis domain={['dataMin - 0.03', 'dataMax + 0.03']} tick={{ fill: '#9b8a76', fontSize: 10 }} axisLine={false} tickLine={false} /><Tooltip /><Legend /><Line dataKey="observed_capacity_ah" name="Observed capacity" stroke="#92704d" strokeWidth={2} dot={false} connectNulls /><Line dataKey="predicted_capacity_median_ah" name="Predicted latent capacity" stroke="#b28a56" strokeWidth={2} dot={false} connectNulls /><Line dataKey="capacity_p10_ah" name="Dropout P10 (uncalibrated)" stroke="#c7b399" strokeDasharray="4 4" dot={false} connectNulls /><Line dataKey="capacity_p90_ah" name="Dropout P90 (uncalibrated)" stroke="#c7b399" strokeDasharray="4 4" dot={false} connectNulls /></LineChart></ResponsiveContainer></div>
+              <p className="chart-footnote">Dashed lines show an uncalibrated Monte Carlo dropout spread, not a validated prediction interval. EOL threshold: 0.88 Ah. SensorTrust: {result.sensor_quality ? `quality ${fmt(result.sensor_quality.sensor_quality_score, 0)}/100 from cycle ${result.sensor_quality_source_cycle}` : 'no matched intra-cycle sensor archive after cycle 100; decision requires verification'}.</p>
+            </>}
+            {result.rul_p10_cycles != null && !result.trajectory && <div className="stored-metrics">
+              <span><b>AFT P10–P90 (uncalibrated)</b>{fmt(result.rul_p10_cycles, 0)}–{fmt(result.rul_p90_cycles, 0)} cycles</span>
+              <span><b>Prediction status</b>{result.rul_status || '—'}</span>
+              <span><b>Evidence decision</b>{result.decision || '—'}</span>
+              <span><b>Model-implied crossing by {result.forecast_horizon_cycles ?? '—'} cycles</b>{result.survival_crossing_probability_model_implied == null ? '—' : `${fmt(result.survival_crossing_probability_model_implied * 100, 1)}%`}</span>
+            </div>}
             {result.evaluation_warning && <p className="evaluation-warning"><CircleHelp size={14} />{result.evaluation_warning}</p>}
             {result.features_used && <p className="feature-used">Used {result.feature_count} feature fields from {result.source}.</p>}
           </> : <div className="prediction-empty"><div><Activity size={23} /></div><p>Select a model and real cell observation, then run the saved artifact.</p></div>}
@@ -302,7 +322,7 @@ export default function ModelPlayground() {
             <div className="oof-metric-row">{Object.entries(evaluation.metrics).map(([key, value]) => <span key={key}><b>{key.toUpperCase()}</b>{fmt(value, 3)}</span>)}</div>
             <p className="chart-footnote">{evaluation.evaluation_basis}</p>
           </> : evaluation && evaluationPoints.length ? <>
-            <div className="playground-chart"><ResponsiveContainer width="100%" height="100%"><LineChart data={evaluationPoints} margin={{ top: 10, right: 14, left: 0, bottom: 8 }}><CartesianGrid stroke="#dce7ec" vertical={false} /><XAxis dataKey="cycle_index" tick={{ fill: '#81939f', fontSize: 10 }} axisLine={false} tickLine={false} label={{ value: model?.task === 'early_life' ? 'Early-life window (cycles)' : model?.task === 'survival_risk' ? 'Observed time (cycles)' : 'Cycle index', position: 'insideBottom', offset: -2, fill: '#81939f', fontSize: 10 }} /><YAxis tick={{ fill: '#81939f', fontSize: 10 }} axisLine={false} tickLine={false} /><Tooltip /><Legend /><Line dataKey="actual" name="Actual" stroke="#238a97" strokeWidth={2} dot={false} connectNulls /><Line dataKey="predicted" name="OOF predicted" stroke="#c39153" strokeWidth={2} dot={{ r: 2 }} connectNulls /></LineChart></ResponsiveContainer></div>
+            <div className="playground-chart"><ResponsiveContainer width="100%" height="100%"><LineChart data={evaluationPoints} margin={{ top: 10, right: 14, left: 0, bottom: 8 }}><CartesianGrid stroke="#e4d9ca" vertical={false} /><XAxis dataKey="cycle_index" tick={{ fill: '#9b8a76', fontSize: 10 }} axisLine={false} tickLine={false} label={{ value: model?.task === 'early_life' ? 'Early-life window (cycles)' : model?.task === 'survival_risk' ? 'Observed time (cycles)' : 'Cycle index', position: 'insideBottom', offset: -2, fill: '#9b8a76', fontSize: 10 }} /><YAxis tick={{ fill: '#9b8a76', fontSize: 10 }} axisLine={false} tickLine={false} /><Tooltip /><Legend /><Line dataKey="actual" name="Actual" stroke="#92704d" strokeWidth={2} dot={false} connectNulls /><Line dataKey="predicted" name="OOF predicted" stroke="#b28a56" strokeWidth={2} dot={{ r: 2 }} connectNulls /></LineChart></ResponsiveContainer></div>
             <div className="oof-metric-row">{Object.entries(evaluation.metrics).map(([key, value]) => <span key={key}><b>{key.toUpperCase()}</b>{fmt(value, 3)}</span>)}</div>
             <p className="chart-footnote">{evaluation.evaluation_basis}</p>
           </> : <div className="oof-empty">Run a prediction to load the saved held-out trace for this same cell and model. Reported model metrics are cell-grouped OOF.</div>}
@@ -318,7 +338,7 @@ export default function ModelPlayground() {
       {sensorError && <p className="inline-error">{sensorError}</p>}
       {sensorResult && <div className="sensor-result">
         <div className="sensor-kpis"><div><span>Sensor quality after fault</span><strong>{fmt(sensorResult.sensor_quality.sensor_quality_score, 1)}<small> / 100</small></strong><small>Original: {fmt(sensorResult.baseline_sensor_quality.sensor_quality_score, 1)} / 100</small></div><div><span>Severity</span><strong className={`severity-${sensorResult.severity}`}>{sensorResult.severity}</strong></div><div><span>Decision</span><strong className={`decision-${sensorResult.decision.toLowerCase().replaceAll(' ', '-')}`}>{sensorResult.decision}</strong><small>Original: {sensorResult.baseline_decision}</small></div></div>
-        <div className="sensor-chart"><ResponsiveContainer width="100%" height="100%"><LineChart data={sensorPoints} margin={{ top: 8, right: 12, left: 0, bottom: 3 }}><CartesianGrid stroke="#dce7ec" vertical={false} /><XAxis dataKey="sample" tick={{ fill: '#81939f', fontSize: 9 }} axisLine={false} tickLine={false} /><YAxis tick={{ fill: '#81939f', fontSize: 9 }} axisLine={false} tickLine={false} /><Tooltip /><Legend /><Line dataKey="original" name="Original measured" stroke="#238a97" strokeWidth={1.8} dot={false} connectNulls /><Line dataKey="modified" name="After controlled fault" stroke="#c39153" strokeWidth={1.8} dot={false} connectNulls /></LineChart></ResponsiveContainer></div>
+        <div className="sensor-chart"><ResponsiveContainer width="100%" height="100%"><LineChart data={sensorPoints} margin={{ top: 8, right: 12, left: 0, bottom: 3 }}><CartesianGrid stroke="#e4d9ca" vertical={false} /><XAxis dataKey="sample" tick={{ fill: '#9b8a76', fontSize: 9 }} axisLine={false} tickLine={false} /><YAxis tick={{ fill: '#9b8a76', fontSize: 9 }} axisLine={false} tickLine={false} /><Tooltip /><Legend /><Line dataKey="original" name="Original measured" stroke="#92704d" strokeWidth={1.8} dot={false} connectNulls /><Line dataKey="modified" name="After controlled fault" stroke="#b28a56" strokeWidth={1.8} dot={false} connectNulls /></LineChart></ResponsiveContainer></div>
         <div className="sensor-findings"><strong><AlertTriangle size={14} /> Detection evidence</strong><span>Present in the original trace</span><ul>{sensorResult.baseline_detected_anomalies.map((item) => <li key={`base-${item}`}>{item}</li>)}</ul><span>Newly increased after the controlled fault</span><ul>{sensorResult.newly_detected_anomalies.map((item) => <li key={`new-${item}`}>{item}</li>)}</ul><span>All threshold findings after fault: {sensorResult.detected_anomalies.join('; ')}. {sensorResult.source}. {sensorResult.uncertainty_note}</span></div>
       </div>}
       {!sensorResult && <div className="sensor-placeholder"><span>1</span> Select a measured cell and cycle <i /> <span>2</span> Choose a fault <i /> <span>3</span> Run SensorTrust against original and modified signals</div>}

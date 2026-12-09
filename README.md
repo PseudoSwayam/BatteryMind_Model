@@ -1,6 +1,6 @@
-# BatteryMind
+# OJAS — Battery Research Platform
 
-BatteryMind is a research proof of concept for battery SoH, RUL, early-life cycle-life prediction, anomaly scoring, and evidence-gated sensor reliability. NASA, MATR Severson 2019, MATR 2018 diagnostics, and Mendeley data are kept separate unless an explicit cross-domain experiment maps comparable features.
+OJAS (the repository was previously presented as BatteryMind) is a research proof of concept for battery SoH, RUL, early-life cycle-life prediction, anomaly scoring, and evidence-gated sensor reliability. NASA, MATR Severson 2019, MATR 2018 diagnostics, and Mendeley data are kept separate unless an explicit cross-domain experiment maps comparable features.
 
 ## Interactive project explorer
 
@@ -8,7 +8,7 @@ An offline React/Vite dashboard explores the datasets, baselines, trained models
 
 ## Live Model Playground (FastAPI + React)
 
-The dashboard includes a Model Playground backed by saved NASA and MATR artifacts and measured records. It supports the NASA Ames B0005/B0006/B0007/B0018 cohort, the published 124-cell MATR cohort, stored SoH/RUL baselines, 50/100/150-cycle MATR lifetime models, physics/protocol point heads, the CNN-LSTM reconstruction model, and DeepSurv relative risk. Models without a loadable artifact or inference path are not advertised as live.
+The dashboard includes a Model Playground backed by saved NASA and MATR artifacts and measured records. It supports the NASA Ames B0005/B0006/B0007/B0018 cohort, the published 124-cell MATR cohort, stored SoH/RUL baselines, 50/100/150-cycle MATR lifetime models, physics/protocol point heads, the CNN-LSTM reconstruction model, DeepSurv relative risk, and CPDT-RUL when its trained artifact is present. Models without a loadable artifact or inference path are not advertised as live.
 
 Create `dashboard/.env.local` from `dashboard/.env.example` only if the API is hosted at a non-default URL. Start the API and frontend in separate terminals from the repository root:
 
@@ -27,7 +27,7 @@ Open `http://127.0.0.1:5173/` and choose **Model Playground**. Swagger documenta
 
 The selected sample uses a final all-cell fit for the live prediction demonstration; its cell may have appeared in that final fit. The chart and metrics labelled held-out use saved cell-grouped out-of-fold predictions. Actual RUL is displayed only for observed EOL cells; censored cells do not have a known remaining-life label. NASA standard models use their recorded 18-feature SoH and 11-feature RUL schemas; NASA RUL training includes the three event-observed cells, while SoH uses all four cells. DeepSurv emits relative risk, not cycle RUL. SensorTrust calls the repository's existing heuristic validation and decision functions on measured MATR curves; its score is not calibrated uncertainty. Mendeley processed records exist, but there is no matching loadable trained artifact in this checkout, so Mendeley is not offered for live inference.
 
-The 12.2% result is specifically the 100-cycle MATR RUL **physics/protocol Ridge point head** versus standard CatBoost: 32.23 versus 36.73 cycles MAE on 43 paired held-out EOL cells. The corresponding physics/protocol CatBoost head had MAE 41.65 and did not improve on that CatBoost baseline. See [`results/reports/baseline_and_hybrid_model_evaluation.md`](results/reports/baseline_and_hybrid_model_evaluation.md).
+The earlier 12.2% hybrid headline used a different fold assignment and is retained only as a historical result. The current matched-fold audit retrained both hybrid point heads on the same 100-cycle cell folds as the tabular baselines: Ridge MAE 32.88 cycles, best tabular baseline Random Forest MAE 38.89, and hybrid CatBoost MAE 42.45 versus standard CatBoost 40.80. A paired cell bootstrap interval for the Ridge improvement crosses zero, so the point advantage is promising but inconclusive. See [`docs/OJAS_MODEL_BENCHMARK.md`](docs/OJAS_MODEL_BENCHMARK.md).
 
 ## Environment setup
 
@@ -38,6 +38,8 @@ python -m venv --system-site-packages .venv
 .\.venv\Scripts\python.exe -m pip install -r requirements.txt
 .\.venv\Scripts\python.exe -c "import catboost, xgboost, shap, numpy, pandas, scipy, sklearn, matplotlib, seaborn, joblib, h5py; print('All imports successful')"
 ```
+
+For backend tests install `requirements-dev.txt` and run `.\.venv\Scripts\python.exe -m pytest -q`. Browser tests use Edge via Playwright: from `dashboard/`, run `npm install` and `npm run test:e2e`.
 
 On this Windows machine, Task Manager lists Intel Graphics as adapter 0 and the NVIDIA GeForce RTX 5060 as adapter 1. `nvidia-smi` exposes the RTX 5060 as the only CUDA device, ordinal 0. Phase 2 CatBoost/XGBoost GPU fits select that NVIDIA device using CUDA ordinal 0. CPU-only models remain CPU-bound.
 
@@ -68,7 +70,7 @@ Run final integrity, baseline, uncertainty, SensorTrust, decision-engine, and re
 .\.venv\Scripts\python.exe scripts\run_final_validation.py
 ```
 
-This uses the authors’ published 124-cell MATR population in separate `*_published_124` files and model directories. It preserves the raw 140-row extraction and records both complete and right-censored life labels. The final report is `results/reports/BatteryMind_Final_Technical_Report.md`; the comparison report is `results/reports/baseline_comparison_report.md`.
+The OJAS research implementation uses the authors’ published 124-cell MATR population in separate `*_published_124` files and model directories. It preserves the raw 140-row extraction and records both complete and right-censored life labels. The final report is `results/reports/BatteryMind_Final_Technical_Report.md`; the comparison report is `results/reports/baseline_comparison_report.md`.
 
 ## Self-supervised CNN-LSTM + DeepSurv
 
@@ -96,6 +98,44 @@ This experiment combines early measured history, Q(V) curve summaries and shifts
 
 In the completed run, the AFT model's OOF C-index was 0.8737–0.9572 across landmarks, while its early-landmark median cycle estimates had large errors. At the 100-cycle RUL landmark, the physics/protocol Ridge head improved OOF MAE from 36.73 to 32.23 cycles and RMSE from 63.34 to 51.60 on the same 43 EOL cells, compared with the stored CatBoost baseline. The hybrid did not beat the stored SoH or early-life total-lifetime baselines. Every observed EOL is in the June 2017 batch; cross-batch validation is still required before treating the gain or ranking result as transferable.
 
+## CPDT-RUL degradation trajectory experiment
+
+Train and compare the censor-aware monotone capacity-trajectory model on the canonical MATR cohort:
+
+```powershell
+.\.venv\Scripts\python.exe scripts\train_cpdt_rul.py --epochs 150 --seed 42
+.\.venv\Scripts\python.exe scripts\compare_cpdt_baselines.py
+.\.venv\Scripts\python.exe scripts\run_cpdt_ablations.py --epochs 75 --seed 42
+.\.venv\Scripts\python.exe -m unittest discover -s tests -v
+```
+
+The training script reports GPU selection and fold losses, uses five cell-grouped folds, and saves OOF metrics/predictions/splits under `results/metrics/cpdt_rul/` and a final demonstration checkpoint under `models/matr/cpdt_rul/`. Inputs include Q(V)-derived curve summaries, history-only degradation trends, and parsed protocol descriptors. CPDT-RUL inference is available at `POST /api/cpdt/predict`; the Model Playground shows its capacity trajectory and the 0.88 Ah threshold. Its MC-dropout spread is uncalibrated, so the evidence gate returns VERIFY. The experimental multi-view candidate can be reproduced with:
+
+```powershell
+.\.venv\Scripts\python.exe scripts\train_cpdt_multiview.py --epochs 30 --seed 42
+.\.venv\Scripts\python.exe scripts\train_cpdt_multiview.py --epochs 30 --seed 123
+.\.venv\Scripts\python.exe scripts\train_cpdt_multiview.py --epochs 30 --seed 777
+.\.venv\Scripts\python.exe scripts\summarize_cpdt_multiview.py
+```
+
+It is not the live model because its point RUL error was worse than matched tree baselines. See [`docs/CPDT_RUL_UPGRADE_STATUS.md`](docs/CPDT_RUL_UPGRADE_STATUS.md), [`docs/CPDT_RUL_MULTI_VIEW_EXPERIMENT.md`](docs/CPDT_RUL_MULTI_VIEW_EXPERIMENT.md), [`docs/CPDT_RUL_AUDIT.md`](docs/CPDT_RUL_AUDIT.md), [`docs/CPDT_RUL_IMPLEMENTATION_AUDIT.md`](docs/CPDT_RUL_IMPLEMENTATION_AUDIT.md), [`docs/CPDT_RUL_ARCHITECTURE.md`](docs/CPDT_RUL_ARCHITECTURE.md), [`docs/RUL_EXPERIMENTAL_RESULTS.md`](docs/RUL_EXPERIMENTAL_RESULTS.md), [`docs/RUL_ABLATION_STUDY.md`](docs/RUL_ABLATION_STUDY.md), [`docs/RUL_LIMITATIONS.md`](docs/RUL_LIMITATIONS.md), and [`docs/RESEARCH_NOVELTY_ASSESSMENT.md`](docs/RESEARCH_NOVELTY_ASSESSMENT.md).
+
+The continuation experiments and live research-results panel can be reproduced with:
+
+```powershell
+.\.venv\Scripts\python.exe scripts\run_cpdt_trajectory_alternatives.py
+.\.venv\Scripts\python.exe scripts\evaluate_cpdt_trajectory_artifacts.py
+.\.venv\Scripts\python.exe scripts\recover_multiview_aft_oof.py
+.\.venv\Scripts\python.exe scripts\evaluate_cpdt_survival_metrics.py
+.\.venv\Scripts\python.exe scripts\evaluate_deepsurv_ipcw.py
+.\.venv\Scripts\python.exe scripts\evaluate_cpdt_cell_disjoint_calibration.py --epochs 60 --seed 42
+.\.venv\Scripts\python.exe scripts\calibrate_cpdt_ood.py
+.\.venv\Scripts\python.exe scripts\evaluate_cpdt_stage_features.py
+.\.venv\Scripts\python.exe -m uvicorn api.main:app --host 127.0.0.1 --port 8000
+```
+
+Run the React dashboard in a second terminal from `dashboard/` using `npm run dev -- --host 127.0.0.1`. Research endpoints and frontend setup are described in [`docs/CPDT_RESEARCH_DASHBOARD.md`](docs/CPDT_RESEARCH_DASHBOARD.md); calibration and OOD limits are in [`docs/CPDT_CALIBRATION_AND_OOD.md`](docs/CPDT_CALIBRATION_AND_OOD.md), and the stage ablation is in [`docs/CPDT_STAGE_FEATURE_ABLATION.md`](docs/CPDT_STAGE_FEATURE_ABLATION.md).
+
 ## Evaluation safeguards
 
 - NASA's README-defined 2 Ah nominal and 70% EOL are used only for NASA.
@@ -107,3 +147,19 @@ In the completed run, the AFT model's OOF C-index was 0.8737–0.9572 across lan
 - Cross-dataset SoH is called cross-domain evaluation; it does not isolate chemistry effects.
 - Synthetic anomaly faults are labeled as injected corruption. Original signal anomaly scores have no observed-fault ground truth.
 - SHAP and model feature importance are reported only for computed model outputs.
+
+
+## OJAS RUL research validation
+
+The continuation audit, matched-cell OOF benchmark register, scikit-survival metric cross-check, repeated-seed stage ablation, synthetic OOD stress tests, architecture, and deployment limitations are documented in [`docs/OJAS_IMPLEMENTATION_AUDIT.md`](docs/OJAS_IMPLEMENTATION_AUDIT.md), [`docs/OJAS_MODEL_BENCHMARK.md`](docs/OJAS_MODEL_BENCHMARK.md), [`docs/OJAS_ARCHITECTURE.md`](docs/OJAS_ARCHITECTURE.md), [`docs/OJAS_DEPLOYMENT.md`](docs/OJAS_DEPLOYMENT.md), and [`docs/OJAS_FINAL_VALIDATION.md`](docs/OJAS_FINAL_VALIDATION.md).
+
+The new matched baseline register can be reproduced with:
+
+```powershell
+.\.venv\Scripts\python.exe scripts\build_ojas_benchmark_registry.py
+.\.venv\Scripts\python.exe scripts\validate_survival_metrics_sksurv.py
+.\.venv\Scripts\python.exe scripts\evaluate_ojas_ood_stress.py
+.\.venv\Scripts\python.exe scripts\revalidate_ojas_stage_ablation.py
+```
+
+All commands write versioned outputs and refuse to overwrite a populated output directory. Survival metrics are independently checked with `scikit-survival==0.28.0`.

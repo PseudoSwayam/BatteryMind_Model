@@ -1,4 +1,4 @@
-"""FastAPI application for the BatteryMind research demonstration."""
+"""FastAPI application for the OJAS battery research platform."""
 from __future__ import annotations
 
 import json
@@ -13,6 +13,8 @@ from typing import Any, Literal
 import joblib
 import numpy as np
 import pandas as pd
+import xgboost as xgb
+from scipy.stats import norm
 from fastapi import FastAPI, HTTPException, Request
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, ConfigDict, Field, field_validator
@@ -25,9 +27,23 @@ from sensortrust import detailed_quality_report  # noqa: E402
 from decision_engine import decide  # noqa: E402
 import train_matr_physics_hybrid as physics  # noqa: E402
 import train_matr_ssl_deepsurv as ssl  # noqa: E402
+from cpdt_rul import CPDTConfig, CPDTRUL, sample_future_trajectories  # noqa: E402
+from train_cpdt_rul import landmark_features  # noqa: E402
 
-LOG = logging.getLogger("batterymind.api")
+LOG = logging.getLogger("ojas.api")
 logging.basicConfig(level=os.getenv("LOG_LEVEL", "INFO"))
+
+
+def sensor_archive_cycle(landmark: int, available_cycles: int) -> int | None:
+    """Return the exact sensor archive cycle available for a landmark.
+
+    The MATR intra-cycle sensor tensor currently contains only cycles 1–100.
+    Returning None beyond its coverage prevents silently substituting stale
+    first-100-cycle readings for a later prediction landmark.
+    """
+    if landmark < 1 or available_cycles < 1 or landmark > available_cycles:
+        return None
+    return landmark
 
 
 class PredictionRequest(BaseModel):
@@ -67,6 +83,13 @@ class SensorTestRequest(BaseModel):
     ] = "none"
 
 
+class CPDTPredictionRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    dataset_id: Literal["matr_published124"] = "matr_published124"
+    cell_id: str
+    landmark: Literal[50, 100, 150, 200, 400] = 100
+
+
 class ModelService:
     """Load the checked-in MATR data and final model artifacts once at startup."""
 
@@ -86,6 +109,8 @@ class ModelService:
         self.autoencoder = None
         self.survival_model = None
         self.device = "cpu"
+        self.cpdt_artifact: dict[str, Any] | None = None
+        self.cpdt_ood_artifact: dict[str, Any] | None = None
 
     @staticmethod
     def _metadata(path: Path) -> dict[str, Any]:
@@ -222,8 +247,87 @@ class ModelService:
                 except Exception:
                     LOG.exception("Could not load hybrid %s at cycle %d", kind, landmark)
 
+        aft_metrics_path = metrics_root / "physics_protocol_hybrid" / "hybrid_model_metrics.csv"
+        aft_metrics = pd.read_csv(aft_metrics_path) if aft_metrics_path.is_file() else pd.DataFrame()
+        for landmark in (50, 100, 150, 200, 400):
+            path = ROOT / "models" / "matr" / "physics_protocol_hybrid" / f"rul_physics_protocol_aft_landmark_{landmark}.json"
+            if not path.is_file():
+                continue
+            try:
+                model = xgb.Booster()
+                model.load_model(str(path))
+                selected = aft_metrics[(aft_metrics.task == "landmark_survival") &
+                    pd.to_numeric(aft_metrics.landmark_cycle, errors="coerce").eq(landmark)] if not aft_metrics.empty else pd.DataFrame()
+                metric: dict[str, float] = {}
+                if not selected.empty:
+                    row = selected.iloc[0]
+                    metric = {"c_index": float(row.harrell_c_index),
+                        "event_mae": float(row.event_only_remaining_mae_cycles),
+                        "event_rmse": float(row.event_only_remaining_rmse_cycles),
+                        "n_cells": int(row.n_cells_at_risk), "n_events": int(row.n_events_after_landmark),
+                        "n_censored": int(row.n_censored_at_landmark)}
+                model_id = f"matr_aft_rul_{landmark}"
+                self.models[model_id] = {"id": model_id,
+                    "name": f"Physics/protocol XGBoost AFT · RUL at cycle {landmark}",
+                    "task": "rul", "dataset": "MATR · published 124", "dataset_id": "matr_published124",
+                    "input_type": "aft_survival", "features": list(model.feature_names or []),
+                    "model": model, "metrics": metric,
+                    "target_definition": "Parametric remaining-life distribution; right-censored AFT training; quantiles are model-implied and not empirically calibrated",
+                    "split_strategy": "5-fold GroupKFold by cell; censored AFT likelihood",
+                    "landmark": landmark, "artifact_available": True,
+                    "aft_distribution": "normal on log remaining time", "aft_scale": 1.0}
+            except Exception:
+                LOG.exception("Could not load AFT survival artifact at cycle %d", landmark)
+
         self._load_sequence_models()
         self._load_data()
+        self._load_cpdt_model()
+
+    def _load_cpdt_model(self) -> None:
+        path = ROOT / "models" / "matr" / "cpdt_rul" / "cpdt_rul_final.pt"
+        if not path.is_file():
+            LOG.info("CPDT-RUL checkpoint not present; leaving its API model unavailable")
+            return
+        try:
+            import torch
+            device = torch.device("cuda:0" if torch.cuda.is_available() else "cpu")
+            checkpoint = torch.load(path, map_location=device, weights_only=False)
+            model = CPDTRUL(CPDTConfig(**checkpoint["config"]))
+            model.load_state_dict(checkpoint["state_dict"])
+            model.to(device).eval()
+            self.cpdt_artifact = {**checkpoint, "model": model, "device": device}
+            ood_dir = ROOT / "models" / "matr" / "cpdt_rul_uncertainty"
+            ood_path = next((candidate for candidate in (ood_dir / "ood_cell_disjoint_v2_1.joblib",
+                ood_dir / "ood_cell_disjoint_v2.joblib", ood_dir / "ood_cell_disjoint.joblib") if candidate.is_file()),
+                ood_dir / "ood_cell_disjoint.joblib")
+            if ood_path.is_file():
+                try:
+                    self.cpdt_ood_artifact = joblib.load(ood_path)
+                    LOG.info("Loaded cell-disjoint CPDT OOD reference")
+                except Exception:
+                    LOG.exception("Could not load the optional CPDT OOD reference")
+            metrics_path = ROOT / "results" / "metrics" / "cpdt_rul" / "cpdt_rul_oof_metrics.csv"
+            metrics = pd.read_csv(metrics_path) if metrics_path.exists() else pd.DataFrame()
+            self.models["matr_cpdt_rul"] = {
+                "id": "matr_cpdt_rul", "name": "CPDT-RUL · degradation trajectory",
+                "task": "rul", "dataset": "MATR · published 124", "dataset_id": "matr_published124",
+                "input_type": "cpdt_trajectory", "features": list(checkpoint["feature_columns"]),
+                "metrics": {}, "target_definition": "RUL from latent capacity trajectory crossing 0.88 Ah; censored cells contribute survival likelihood",
+                "split_strategy": "5-fold GroupKFold by cell; event-only point metrics; censored cells included in joint fit",
+                "landmark": 100, "supported_landmarks": [50, 100, 150, 200, 400],
+                "artifact_available": True,
+                "ood_reference_available": self.cpdt_ood_artifact is not None,
+                "calibrated_rul_interval_available": False,
+                "known_limitations": "Research model; Monte Carlo dropout intervals are uncalibrated and cell-disjoint OOD validation has a small test cohort.",
+            }
+            for row in metrics.itertuples(index=False):
+                self.models["matr_cpdt_rul"]["metrics"][f"mae_cycle_{int(row.landmark)}"] = float(row.mae)
+                self.models["matr_cpdt_rul"]["metrics"][f"rmse_cycle_{int(row.landmark)}"] = float(row.rmse)
+                self.models["matr_cpdt_rul"]["metrics"][f"c_index_cycle_{int(row.landmark)}"] = float(row.harrell_c_index_all_cells)
+            self.device = str(device)
+            LOG.info("Loaded CPDT-RUL checkpoint on %s", device)
+        except Exception:
+            LOG.exception("Could not load CPDT-RUL checkpoint")
 
     def _load_sequence_models(self) -> None:
         checkpoint_path = ROOT / "models" / "matr" / "self_supervised_deepsurv" / "matr_cnn_lstm_deepsurv_rtx5060.pt"
@@ -437,11 +541,11 @@ class ModelService:
             if row.empty:
                 raise HTTPException(422, "This cell does not have the requested early-life window.")
             record = row.iloc[0].to_dict()
-        elif model["input_type"] in ("tabular", "hybrid_landmark"):
+        elif model["input_type"] in ("tabular", "hybrid_landmark", "aft_survival"):
             cycle = cycle or (model.get("landmark") if model["input_type"] == "hybrid_landmark" else None)
             rows = self.cycle_rows[(self.cycle_rows.cell_id == cell_id) &
                                    self.cycle_rows.record_valid.eq(1)]
-            if model["input_type"] == "hybrid_landmark":
+            if model["input_type"] in ("hybrid_landmark", "aft_survival"):
                 cycle = model["landmark"]
                 rows = self.landmarks[int(cycle)][self.landmarks[int(cycle)].cell_id == cell_id]
                 if rows.empty:
@@ -475,6 +579,10 @@ class ModelService:
         model = self._get_model(model_id)
         if model["dataset_id"] != dataset_id:
             raise HTTPException(422, "Selected model is not trained for the chosen dataset.")
+        if model["input_type"] == "cpdt_trajectory":
+            return {"model_id": model_id, "cell_id": cell_id, "dataset_id": dataset_id,
+                    "cycle_index": cycle, "features": {}, "input_type": "cpdt_trajectory",
+                    "source": "actual MATR history truncated at the selected landmark"}
         if model["input_type"] == "sequence":
             return {"model_id": model_id, "features": {}, "input_type": "sequence"}
         features, context = self._features_for(model, cell_id, cycle, window)
@@ -530,6 +638,57 @@ class ModelService:
         model = self._get_model(request.model_id)
         if model["dataset_id"] != request.dataset_id:
             raise HTTPException(422, "Selected model is not trained for the chosen dataset.")
+        if model["input_type"] == "cpdt_trajectory":
+            return self.cpdt_predict(CPDTPredictionRequest(
+                dataset_id="matr_published124", cell_id=request.cell_id or "",
+                landmark=request.cycle_index if request.cycle_index in (50, 100, 150, 200, 400) else 100,
+            ))
+        if model["input_type"] == "aft_survival":
+            features, context = self._features_for(model, request.cell_id, request.cycle_index, None)
+            x = pd.DataFrame([[features[name] for name in model["features"]]], columns=model["features"])
+            matrix = xgb.DMatrix(x, feature_names=model["features"], missing=np.nan)
+            location = float(model["model"].predict(matrix, output_margin=True)[0])
+            scale = float(model["aft_scale"])
+            quantiles = {q: float(np.exp(np.clip(location + scale * norm.ppf(q), -10., 12.)))
+                         for q in (.1, .5, .9)}
+            horizon = 2000.0
+            crossing_probability = float(norm.cdf((np.log(horizon) - location) / scale))
+            crossing_supported = crossing_probability >= .8
+            target = self.targets.loc[request.cell_id]
+            event = bool(target.event)
+            actual = max(float(target.time) - int(model["landmark"]), 0.) if event else None
+            median = quantiles[.5]
+            position = self.cell_positions[request.cell_id]
+            sensor_cycle = sensor_archive_cycle(int(model["landmark"]), int(self.tensor.shape[1]))
+            sensor_quality = None
+            if sensor_cycle is not None:
+                raw = np.asarray(self.tensor[position, sensor_cycle - 1], dtype=float)
+                sensor_frame = pd.DataFrame({"voltage_v": raw[:, 0], "current_a": raw[:, 1],
+                                             "temperature_c": raw[:, 2]})
+                sensor_quality = detailed_quality_report(sensor_frame, phase="discharge")
+            decision = decide(sensor_quality["sensor_quality_score"] if sensor_quality is not None else None, prediction=median,
+                uncertainty=quantiles[.9] - quantiles[.1], shifted=False,
+                uncertainty_calibrated=False, sensor_issues=(sensor_quality["sensor_quality_score"] < 85)
+                if sensor_quality is not None else False,
+                target="rul")
+            return {"model_id": model["id"], "model": model["name"], "task": "rul",
+                "prediction": median if crossing_supported else None, "unit": "cycles",
+                "prediction_label": "AFT median remaining life" if crossing_supported else "No reliable crossing within forecast horizon",
+                "rul_p10_cycles": quantiles[.1], "rul_p90_cycles": quantiles[.9],
+                "rul_status": "estimated" if crossing_supported else "no_reliable_crossing_within_2000_cycles",
+                "survival_crossing_probability_model_implied": crossing_probability,
+                "forecast_horizon_cycles": int(horizon), "decision": decision,
+                "sensor_quality_source_cycle": sensor_cycle,
+                "sensor_evidence_status": "available_for_selected_landmark" if sensor_quality is not None else "unavailable_after_archive_cycle_100",
+                "sensor_quality": sensor_quality,
+                "actual": actual, "event_observed": event,
+                "absolute_error": abs(median-actual) if actual is not None and crossing_supported else None,
+                "cell_id": request.cell_id, "cycle_index": int(model["landmark"]),
+                "features_used": model["features"], "feature_count": len(model["features"]),
+                "source": "actual MATR history truncated at the selected landmark",
+                "metrics": model["metrics"], "split_strategy": model["split_strategy"],
+                "interpretation": "Median and P10–P90 come from the fitted normal-on-log-time AFT distribution. The quantiles and crossing probability are model-implied and have not been empirically calibrated.",
+                "evaluation_warning": "Live inference uses the final all-cell fit; use the recorded grouped OOF metrics for held-out performance."}
         if model["input_type"] == "sequence":
             if not request.cell_id:
                 raise HTTPException(422, "Sequence models require a MATR cell selection.")
@@ -587,10 +746,154 @@ class ModelService:
                 "metrics": model["metrics"], "split_strategy": model["split_strategy"],
                 "evaluation_warning": "This final all-cell refit is for live inference demonstration; the displayed stored metrics are from cell-grouped out-of-fold evaluation. The selected cell may have appeared during final fitting."}
 
+    def cpdt_predict(self, request: CPDTPredictionRequest) -> dict[str, Any]:
+        if self.cpdt_artifact is None:
+            raise HTTPException(503, "CPDT-RUL checkpoint is unavailable; no fallback model was substituted.")
+        if self.cycle_rows is None or self.targets is None or request.cell_id not in self.cell_positions:
+            raise HTTPException(404, "MATR cell is not in the published 124-cell cohort.")
+        import torch
+        history = self.cycle_rows[(self.cycle_rows.cell_id == request.cell_id) &
+                                  (self.cycle_rows.record_valid == 1) &
+                                  (self.cycle_rows.cycle_index > 1)].sort_values("cycle_index")
+        built = landmark_features(history, request.landmark)
+        if built is None:
+            raise HTTPException(422, "Cell lacks a valid measured history through this landmark.")
+        feature_dict, q0 = built
+        artifact = self.cpdt_artifact
+        columns = artifact["feature_columns"]
+        values = pd.DataFrame([[feature_dict.get(c, np.nan) for c in columns]], columns=columns)
+        x_np = artifact["scaler"].transform(artifact["imputer"].transform(values))
+        x = torch.as_tensor(x_np, dtype=torch.float32, device=artifact["device"])
+        trajectory = sample_future_trajectories(artifact["model"], x, q0, request.landmark,
+                                                horizon_cycles=2000, step_cycles=10, samples=64)
+        ood_score = None
+        ood_threshold = None
+        ood_method = "unavailable"
+        ood_flag = None
+        input_missing_fraction = None
+        input_missing_threshold = None
+        if self.cpdt_ood_artifact is not None:
+            reference = self.cpdt_ood_artifact.get("landmarks", {}).get(int(request.landmark))
+            if reference is not None:
+                detector = reference["detector"]
+                ood_values = pd.DataFrame([[feature_dict.get(c, np.nan) for c in reference["feature_columns"]]],
+                                          columns=reference["feature_columns"])
+                ood_x = reference["scaler"].transform(reference["imputer"].transform(ood_values))
+                if str(self.cpdt_ood_artifact.get("version", "")).startswith("ojas_ood_v2"):
+                    maha_ratio = float(detector.score(ood_x)[0] / max(float(reference["maha_threshold"]), 1e-8))
+                    feature_ratio = float(np.max(np.abs(ood_x[0])) / max(float(reference["max_feature_threshold"]), 1e-8))
+                    input_missing_fraction = float(ood_values.isna().to_numpy().mean())
+                    input_missing_threshold = float(reference.get("missingness_threshold", 0.0))
+                    missing_ratio = (input_missing_fraction / input_missing_threshold
+                                     if input_missing_threshold > 0 else (float("inf") if input_missing_fraction > 0 else 0.0))
+                    ood_score = max(maha_ratio, feature_ratio, missing_ratio)
+                    ood_threshold = 1.0
+                    ood_method = "Cell-disjoint 95th-percentile multivariate, feature-range, and missingness screen"
+                else:
+                    ood_score = float(detector.score(ood_x)[0])
+                    ood_threshold = float(detector.threshold)
+                    ood_method = "Mahalanobis distance; 95th percentile of cell-disjoint calibration cohort"
+                ood_flag = bool(ood_score > ood_threshold)
+        shifted = ood_flag if ood_flag is not None else False
+        ood_fraction = None
+        position = self.cell_positions[request.cell_id]
+        sensor_cycle = sensor_archive_cycle(request.landmark, int(self.tensor.shape[1]))
+        quality = None
+        if sensor_cycle is not None:
+            raw = np.asarray(self.tensor[position, sensor_cycle - 1], dtype=float)
+            measured = pd.DataFrame({"voltage_v": raw[:, 0], "current_a": raw[:, 1], "temperature_c": raw[:, 2]})
+            quality = detailed_quality_report(measured, phase="discharge")
+        target = self.targets.loc[request.cell_id]
+        event = bool(target.event)
+        actual = max(float(target.time) - request.landmark, 0.0) if event else None
+        status = trajectory["status"]
+        decision = decide(quality["sensor_quality_score"] if quality is not None else None,
+            prediction=trajectory.get("rul_median_cycles"),
+            uncertainty=None, shifted=shifted, uncertainty_calibrated=False,
+            sensor_issues=(quality["sensor_quality_score"] < 85) if quality is not None else False,
+            target="rul")
+        decision_reasons: list[str] = []
+        if quality is None:
+            decision_reasons.append("No same-cycle raw sensor-quality record is available for this landmark.")
+        elif quality["sensor_quality_score"] < 85:
+            decision_reasons.append("SensorTrust quality is below the configured prediction threshold.")
+        if ood_flag is True:
+            decision_reasons.append("Landmark-specific feature distance exceeds its cell-disjoint calibration threshold.")
+        if input_missing_fraction is not None and input_missing_threshold is not None and input_missing_fraction > input_missing_threshold:
+            decision_reasons.append("Input missingness exceeds the cell-disjoint calibration reference.")
+        if status != "estimated":
+            decision_reasons.append(f"Trajectory status is {status}; no supported EOL crossing is available.")
+        decision_reasons.append("No validated CPDT RUL prediction interval is available; the system requires verification.")
+        cycle_values = [request.landmark] + trajectory["cycles"]
+        hist = history[history.cycle_index <= request.landmark]
+        hist = hist.iloc[::max(1, len(hist)//30)].copy()
+        predicted = trajectory["capacity_median_ah"]
+        p10, p90 = trajectory["capacity_p10_ah"], trajectory["capacity_p90_ah"]
+        curve = [{"cycle_index": int(r.cycle_index), "observed_capacity_ah": _float_or_none(r.discharge_capacity_ah),
+                  "predicted_capacity_median_ah": None, "capacity_p10_ah": None, "capacity_p90_ah": None}
+                 for r in hist.itertuples(index=False)]
+        curve.append({"cycle_index": request.landmark, "observed_capacity_ah": q0,
+                      "predicted_capacity_median_ah": q0, "capacity_p10_ah": q0, "capacity_p90_ah": q0})
+        curve.extend({"cycle_index": int(c), "observed_capacity_ah": None,
+                      "predicted_capacity_median_ah": float(m), "capacity_p10_ah": float(lo),
+                      "capacity_p90_ah": float(hi)} for c, m, lo, hi in zip(cycle_values[1:], predicted, p10, p90))
+        model = self.models["matr_cpdt_rul"]
+        selected_metric = f"mae_cycle_{request.landmark}"
+        return {"model_id": "matr_cpdt_rul", "model": model["name"], "task": "rul",
+                "cell_id": request.cell_id, "cycle_index": request.landmark,
+                "prediction": trajectory.get("rul_median_cycles"), "unit": "cycles",
+                "prediction_label": "Median trajectory crossing RUL", "rul_p10_cycles": trajectory.get("rul_p10_cycles"),
+                "rul_p90_cycles": trajectory.get("rul_p90_cycles"), "actual": actual,
+                "event_observed": event, "absolute_error": abs(trajectory["rul_median_cycles"]-actual)
+                if actual is not None and trajectory.get("rul_median_cycles") is not None else None,
+                "trajectory_status": status, "trajectory": curve,
+                "eol_threshold_ah": trajectory["eol_threshold_ah"],
+                "crossing_fraction_within_horizon": trajectory["crossing_fraction_within_horizon"],
+                "uncertainty_method": trajectory["uncertainty_method"], "ood_fraction": ood_fraction,
+                "ood_status": ("incomplete_input" if input_missing_fraction is not None and input_missing_threshold is not None and input_missing_fraction > input_missing_threshold
+                               else "shifted" if shifted else "within_calibration_reference") if ood_flag is not None else "unavailable",
+                "ood_score": ood_score, "ood_threshold": ood_threshold, "ood_method": ood_method,
+                "input_missing_fraction": input_missing_fraction, "input_missing_threshold": input_missing_threshold,
+                "sensor_quality_source_cycle": sensor_cycle,
+                "sensor_evidence_status": "available_for_selected_landmark" if quality is not None else "unavailable_after_archive_cycle_100",
+                "sensor_quality": quality, "decision": decision,
+                "decision_reasons": decision_reasons,
+                "metrics": {"mae": model["metrics"].get(selected_metric)},
+                "source": "actual MATR published-124 measured history",
+                "evaluation_warning": "Live inference uses the final all-cell refit. The Monte Carlo dropout spread is uncalibrated; decision engine therefore requires verification."}
+
     def evaluate(self, request: EvaluationRequest) -> dict[str, Any]:
         model = self._get_model(request.model_id)
         if model["dataset_id"] != request.dataset_id:
             raise HTTPException(422, "Selected model is not trained for the chosen dataset.")
+        if request.model_id == "matr_cpdt_rul":
+            path = ROOT / "results" / "metrics" / "cpdt_rul" / "cpdt_rul_oof_predictions.csv"
+            if not path.is_file():
+                raise HTTPException(503, "CPDT-RUL held-out evaluation records are unavailable.")
+            data = pd.read_csv(path)
+            data = data[data.cell_id.astype(str).eq(request.cell_id)]
+            if request.cycle_index is not None:
+                data = data[pd.to_numeric(data.landmark, errors="coerce").eq(request.cycle_index)]
+            points = [{"cycle_index": int(r.landmark), "actual": _float_or_none(r.remaining_observed) if r.event else None,
+                       "predicted": _float_or_none(r.predicted_rul), "absolute_error": _float_or_none(r.absolute_error_event_only)}
+                      for r in data.itertuples(index=False)]
+            return {"model_id": request.model_id, "cell_id": request.cell_id, "points": points,
+                    "metrics": model["metrics"],
+                    "evaluation_basis": "Recorded 5-fold GroupKFold by cell OOF predictions. Point RUL labels are shown only for observed EOL cells; censored cells contribute to training likelihood but have no exact point RUL."}
+        if model["input_type"] == "aft_survival":
+            path = ROOT / "results" / "predictions" / "matr_hybrid_aft_landmark_oof.csv"
+            if not path.is_file():
+                raise HTTPException(503, "AFT held-out evaluation records are unavailable.")
+            data = pd.read_csv(path)
+            data = data[data.cell_id.astype(str).eq(request.cell_id) &
+                        pd.to_numeric(data.landmark_cycle, errors="coerce").eq(int(model["landmark"]))]
+            points = [{"cycle_index": int(model["landmark"]),
+                "actual": float(r.remaining_lower) if int(r.event) == 1 else None,
+                "predicted": float(r.oof_predicted_remaining_cycles), "fold": int(r.fold)}
+                for r in data.itertuples(index=False)]
+            return {"model_id": request.model_id, "cell_id": request.cell_id, "points": points,
+                "metrics": model["metrics"],
+                "evaluation_basis": "Recorded cell-grouped OOF AFT estimates. Exact remaining life is shown only for observed EOL events; censored labels are lower bounds, not failures."}
         if model["task"] in ("anomaly", "survival_risk"):
             if model["task"] == "survival_risk":
                 path = ROOT / "results" / "metrics" / "self_supervised_deepsurv" / "oof_survival_predictions.csv"
@@ -822,16 +1125,16 @@ service = ModelService()
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    LOG.info("Starting BatteryMind inference service")
+    LOG.info("Starting OJAS inference service")
     service.load()
     app.state.service = service
     yield
-    LOG.info("Stopping BatteryMind inference service")
+    LOG.info("Stopping OJAS inference service")
 
 
-app = FastAPI(title="BatteryMind Model API", version="1.0.0",
-              description="Real inference using saved BatteryMind MATR artifacts and measured records.", lifespan=lifespan)
-origins = [x.strip() for x in os.getenv("BATTERYMIND_CORS_ORIGINS", "http://127.0.0.1:5173,http://localhost:5173").split(",") if x.strip()]
+app = FastAPI(title="OJAS Research Platform API", version="1.0.0",
+              description="Battery prognostics inference using saved research artifacts and measured records.", lifespan=lifespan)
+origins = [x.strip() for x in os.getenv("OJAS_CORS_ORIGINS", "http://127.0.0.1:5173,http://localhost:5173").split(",") if x.strip()]
 app.add_middleware(CORSMiddleware, allow_origins=origins, allow_credentials=False,
                    allow_methods=["GET", "POST"], allow_headers=["Content-Type"])
 
@@ -864,16 +1167,89 @@ def model_metrics() -> list[dict[str, Any]]:
              "split_strategy": m["split_strategy"]} for m in service.public_models()]
 
 
+RESEARCH_ARTIFACTS = {
+    "hybrid_claim": ("results/metrics/ojas_benchmark/v1/claim_audit_v3/paired_comparison.csv",
+                     "100-cycle hybrid head-to-head · canonical MATR, matched cell folds"),
+    "hybrid_claim_uncertainty": ("results/metrics/ojas_benchmark/v1/claim_audit_v3/paired_bootstrap.csv",
+                                 "Paired cell bootstrap · fixed observed-event cohort"),
+    "benchmark": ("results/metrics/ojas_benchmark/v1/model_benchmark_registry.csv",
+                  "OJAS versioned matched-fold point-RUL benchmark registry"),
+    "trajectory": ("results/metrics/cpdt_rul/trajectory_alternatives/trajectory_comparison.csv",
+                   "Trajectory alternatives · matched cell-wise OOF"),
+    "survival": ("results/metrics/cpdt_rul/trajectory_alternatives/survival_metrics_summary.csv",
+                 "IPCW survival metrics · fold summaries"),
+    "calibration": ("results/metrics/cpdt_rul/cell_disjoint_calibration/conformal_metrics.csv",
+                    "Cell-disjoint exploratory conformal test"),
+    "ood": ("results/metrics/cpdt_rul/ood/ood_evaluation.csv",
+            "Cell-disjoint feature-shift screen"),
+    "ood_stress": ("results/metrics/ojas_benchmark/v1/ood_stress_v2/ood_stress_results.csv",
+                   "Cell-disjoint synthetic OOD stress suite"),
+    "stage_replication": ("results/metrics/ojas_benchmark/v1/stage_replication/seed_summary.csv",
+                          "Matched-seed historical degradation-stage feature replication"),
+    "stages": ("results/metrics/cpdt_rul/stage_features/stage_feature_ablation.csv",
+               "Historical stage feature ablation · matched GroupKFold"),
+}
+
+
+def read_research_artifact(name: str) -> dict[str, Any]:
+    """Return an allow-listed saved evaluation table without leaking disk paths."""
+    if name not in RESEARCH_ARTIFACTS:
+        raise HTTPException(404, "Research evaluation category is not available.")
+    relative, label = RESEARCH_ARTIFACTS[name]
+    path = ROOT / relative
+    if not path.is_file():
+        return {"category": name, "status": "unavailable", "source": label,
+                "evaluation_status": "artifact_missing", "rows": []}
+    try:
+        frame = pd.read_csv(path)
+        if frame.empty or frame.columns.empty:
+            raise ValueError("empty result table")
+        # Results are public-facing provenance, but filesystem layout is not.
+        frame = frame.drop(columns=["model_path", "artifact_path", "oof_prediction_artifact", "path"], errors="ignore")
+        rows = json.loads(frame.to_json(orient="records"))
+    except (OSError, ValueError, pd.errors.ParserError) as exc:
+        LOG.exception("Invalid research evaluation artifact: %s", name)
+        return {"category": name, "status": "unavailable", "source": label,
+                "evaluation_status": "artifact_invalid", "rows": [],
+                "message": "Saved research results could not be read."}
+    return {"category": name, "status": "available", "source": label,
+            "dataset": "MATR published-124", "evaluation_status": "offline_evaluation",
+            "split_type": "cell-grouped OOF, cell-disjoint calibration, or held-out split as labelled per row",
+            "cohort": {"cells": 124, "observed_events": 43, "right_censored": 81,
+                       "eol_threshold_ah": 0.88, "event_batches": ["2017-06-30"]},
+            "rows": rows}
+
+
+@app.get("/api/research/evaluation")
+def research_evaluation() -> dict[str, Any]:
+    """Read-only research report used by the Research Results dashboard."""
+    return {"status": "ok", "results": {name: read_research_artifact(name)
+                                          for name in RESEARCH_ARTIFACTS}}
+
+
+@app.get("/api/research/evaluation/{category}")
+def research_evaluation_category(category: str) -> dict[str, Any]:
+    return read_research_artifact(category)
+
+
 @app.get("/api/datasets")
 def datasets() -> list[dict[str, Any]]:
     count = len(service.cell_ids)
     nasa_count = len(service.nasa_rows.battery_id.unique()) if service.nasa_rows is not None else 0
     nasa_eol = int(service.nasa_rows.groupby("battery_id").rul_censored.first().eq(False).sum()) if service.nasa_rows is not None else 0
+    matr_cycles = (int((service.cycle_rows.record_valid.eq(1) & service.cycle_rows.cycle_index.gt(1)).sum())
+                   if service.cycle_rows is not None else 0)
+    nasa_cycles = len(service.nasa_rows) if service.nasa_rows is not None else 0
     return [{"id": "matr_published124", "name": "MATR Severson · published 124 cells",
              "cells": count, "observed_eol": 43, "right_censored": 81,
+             "cycle_records": matr_cycles, "eol_threshold_ah": 0.88,
+             "cohort": "canonical published-124; raw 140-row extraction is separate",
+             "supported_landmarks": [50, 100, 150, 200, 400],
              "input": "Actual measurements and audited cycle-level features"},
             {"id": "nasa", "name": "NASA Ames · B0005/B0006/B0007/B0018",
              "cells": nasa_count, "observed_eol": nasa_eol, "right_censored": nasa_count - nasa_eol,
+             "cycle_records": nasa_cycles, "eol_threshold_ah": 1.4,
+             "cohort": "NASA B0005/B0006/B0007/B0018; exploratory RUL event count",
              "input": "Actual NASA cycle feature/target tables; no raw time series loaded by the API"}]
 
 
@@ -910,6 +1286,11 @@ def predict(request: PredictionRequest) -> dict[str, Any]:
     return service.predict(request)
 
 
+@app.post("/api/cpdt/predict")
+def cpdt_predict(request: CPDTPredictionRequest) -> dict[str, Any]:
+    return service.cpdt_predict(request)
+
+
 @app.post("/api/evaluate")
 def evaluate(request: EvaluationRequest) -> dict[str, Any]:
     return service.evaluate(request)
@@ -922,5 +1303,5 @@ def sensor_test(request: SensorTestRequest) -> dict[str, Any]:
 
 if __name__ == "__main__":
     import uvicorn
-    uvicorn.run("api.main:app", host=os.getenv("BATTERYMIND_HOST", "127.0.0.1"),
-                port=int(os.getenv("BATTERYMIND_PORT", "8000")), reload=False)
+    uvicorn.run("api.main:app", host=os.getenv("OJAS_HOST", "127.0.0.1"),
+                port=int(os.getenv("OJAS_PORT", "8000")), reload=False)

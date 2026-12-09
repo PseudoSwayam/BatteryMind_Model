@@ -6,7 +6,7 @@ import {
   Network, Search, ShieldCheck, Table2, X,
 } from 'lucide-react';
 import {
-  Bar, BarChart, CartesianGrid, Cell, Line, LineChart,
+  Bar, BarChart, CartesianGrid, Cell, Legend, Line, LineChart,
   ResponsiveContainer, Tooltip, XAxis, YAxis,
 } from 'recharts';
 import snapshotJson from './data/projectData.json';
@@ -30,7 +30,7 @@ const num = (value: unknown, fallback = 0) => {
   return Number.isFinite(parsed) ? parsed : fallback;
 };
 const fmt = (value: unknown, digits = 2) => Number.isFinite(Number(value)) ? Number(value).toFixed(digits) : '—';
-const COLORS = ['#238a97', '#5a9fb0', '#6f9fc0', '#68a992', '#8e8fba', '#c39153', '#8299a6'];
+const COLORS = ['#92704d', '#b28c5d', '#c9a875', '#8d806b', '#a89479', '#d1b88d', '#786b5b'];
 
 function App() {
   const [active, setActive] = useState('overview');
@@ -51,9 +51,9 @@ function App() {
 
   return <div className="app-shell">
     <aside className={`sidebar ${mobileNav ? 'open' : ''}`}>
-      <div className="brand"><div className="brand-mark"><BatteryCharging size={21} /></div><div><strong>BatteryMind</strong><span>BATTERY MODEL SHOWCASE</span></div><button className="mobile-close" onClick={() => setMobileNav(false)} aria-label="Close navigation"><X size={18} /></button></div>
+      <div className="brand"><div className="brand-mark"><BatteryCharging size={21} /></div><div><strong>OJAS</strong><span>BATTERY MODEL SHOWCASE</span></div><button className="mobile-close" onClick={() => setMobileNav(false)} aria-label="Close navigation"><X size={18} /></button></div>
       <div className="side-label">BATTERY HEALTH RESEARCH</div>
-      <div className="project-switch"><div className="project-orb">BM</div><div><strong>BatteryMind</strong><span>Model showcase</span></div><ChevronDown size={15} /></div>
+      <div className="project-switch"><div className="project-orb">OJ</div><div><strong>OJAS</strong><span>Model showcase</span></div><ChevronDown size={15} /></div>
       <div className="side-label nav-label">EXPLORE</div>
       <nav aria-label="Dashboard sections">
         {nav.map(({ id, label, icon: Icon }) => <button className={`nav-link ${active === id ? 'selected' : ''}`} key={id} onClick={() => navigate(id)}>
@@ -69,7 +69,7 @@ function App() {
     <main className="main-area">
       <header className="topbar">
         <button className="mobile-menu" onClick={() => setMobileNav(true)} aria-label="Open navigation"><Menu size={20} /></button>
-        <div className="breadcrumb"><span>BatteryMind</span><ChevronRight size={14} /><strong>{nav.find((item) => item.id === active)?.label ?? 'Overview'}</strong></div>
+        <div className="breadcrumb"><span>OJAS</span><ChevronRight size={14} /><strong>{nav.find((item) => item.id === active)?.label ?? 'Overview'}</strong></div>
         <div className="topbar-actions"><span className="offline-pill"><span /> Research prototype</span><button className="icon-button" title="About this research" onClick={() => navigate('research')}><CircleHelp size={17} /></button></div>
       </header>
       <div className="content-wrap">
@@ -78,7 +78,7 @@ function App() {
         <ModelPlayground />
         <EvaluationSection />
         <ResearchSection />
-        <footer className="page-footer"><div className="brand-mark small"><BatteryCharging size={15} /></div><span>BatteryMind · model showcase</span><span className="footer-divider" /> <span>Results from offline research evaluation</span><button onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}>Back to top ↑</button></footer>
+        <footer className="page-footer"><div className="brand-mark small"><BatteryCharging size={15} /></div><span>OJAS · model showcase</span><span className="footer-divider" /> <span>Results from offline research evaluation</span><button onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}>Back to top ↑</button></footer>
       </div>
     </main>
   </div>;
@@ -92,9 +92,10 @@ function OverviewSection({ navigate }: { navigate: (id: string) => void }) {
   return <section className="page-section overview-section" id="overview">
     <div className="landing-particle-field"><Suspense fallback={<div className="particle-field-fallback" />}><BatteryHeroScene /></Suspense></div>
     <div className="landing-hero-copy">
-      <div className="hero-kicker"><span className="kicker-dot" /> BATTERYMIND · BATTERY HEALTH RESEARCH</div>
-      <h1>See battery life<br /><span>in a new light.</span></h1>
-      <p>BatteryMind helps battery researchers and fleet teams estimate State of Health, Remaining Useful Life, and early-life lifetime—then review sensor quality, uncertainty, and evidence before acting.</p>
+      <img className="ojas-hero-logo" src="/OJAS_logo.png" alt="OJAS — ओजस, the vitality of a battery" />
+      <div className="hero-kicker"><span className="kicker-dot" /> BATTERY HEALTH · LIFETIME · TRUST</div>
+      <h1>The Vitality of a <span>Battery</span></h1>
+      <p>OJAS helps battery researchers and fleet teams estimate State of Health, Remaining Useful Life, and early-life lifetime—then review sensor quality, uncertainty, and evidence before acting.</p>
       <div className="hero-actions"><button className="primary-button" onClick={() => navigate('models')}><Layers3 size={16} /> Explore the models <ArrowDownRight size={15} /></button><button className="quiet-button" onClick={() => navigate('evaluation')}>View measured results <ChevronRight size={15} /></button></div>
       <div className="landing-proof"><span className="status-dot" /> 124 MATR research cells <i /> Cell-wise offline evaluation</div>
     </div>
@@ -128,7 +129,19 @@ function WorkflowSection() {
 function DatasetSection() {
   const [selectedId, setSelectedId] = useState(data.datasets[0].id);
   const [query, setQuery] = useState('');
+  const [liveDatasets, setLiveDatasets] = useState<Array<{id:string;name:string;cells:number;observed_eol:number;right_censored:number;cycle_records:number;eol_threshold_ah:number;cohort:string;input:string}>>([]);
+  const [datasetApiState, setDatasetApiState] = useState('Loading live dataset manifest…');
+  useEffect(() => {
+    const api = ((import.meta.env.VITE_API_BASE_URL as string | undefined) || 'http://127.0.0.1:8000/api').replace(/\/$/, '');
+    fetch(`${api}/datasets`).then(async (response) => {
+      if (!response.ok) throw new Error(`HTTP ${response.status}`);
+      return await response.json() as typeof liveDatasets;
+    }).then((rows) => { setLiveDatasets(rows); setDatasetApiState('Live counts from FastAPI dataset tables'); })
+      .catch((error: unknown) => setDatasetApiState(`Live dataset manifest unavailable: ${error instanceof Error ? error.message : 'API error'}. Snapshot values below are reference metadata.`));
+  }, []);
   const selected = data.datasets.find((item) => item.id === selectedId) ?? data.datasets[0];
+  const liveId = selected.id === 'matr-severson' ? 'matr_published124' : selected.id === 'nasa' ? 'nasa' : '';
+  const liveSelected = liveDatasets.find((item) => item.id === liveId);
   const chartData = data.datasets.filter((d) => d.processedRows).map((d) => ({ name: d.name.split(' · ')[0], records: num(d.processedRows), cells: num(d.canonicalCells) }));
   const filtered = selected.schema.filter((row) => row.join(' ').toLowerCase().includes(query.toLowerCase()));
   return <section className="page-section" id="datasets">
@@ -136,6 +149,7 @@ function DatasetSection() {
     <div className="dataset-tabs">{data.datasets.map((item) => <button key={item.id} className={item.id === selectedId ? 'active' : ''} onClick={() => { setSelectedId(item.id); setQuery(''); }}><span>{item.name}</span><small>{item.family}</small></button>)}</div>
     <div className="dataset-layout">
       <div className="panel dataset-summary">
+        <div className="dataset-note"><span className="note-mark">API</span><p>{datasetApiState}{liveSelected ? ` · ${liveSelected.cells} cells · ${liveSelected.cycle_records.toLocaleString()} loaded cycle records · ${liveSelected.observed_eol} observed EOL · ${liveSelected.right_censored} censored · EOL ${liveSelected.eol_threshold_ah} Ah` : ''}</p></div>
         <div className="dataset-title-row"><div><span className="eyebrow">{selected.family}</span><h3>{selected.name}</h3></div><span className={`state-pill ${selected.status.includes('Trained') ? 'green' : ''}`}>{selected.status}</span></div>
         <p className="dataset-origin">{selected.origin}</p>
         <div className="dataset-stats">{[
@@ -145,7 +159,7 @@ function DatasetSection() {
         <div className="dataset-note"><span className="note-mark">i</span><p>{selected.note}</p></div>
         <div className="source-line"><FileSearch size={14} /> Evidence <code>{selected.source}</code></div>
       </div>
-      <div className="panel records-panel"><div className="panel-heading"><div><span className="eyebrow">Processed cohort scale</span><h3>Records in modeling tables</h3></div><span className="muted-label">Actual repository counts</span></div><div className="chart-area records-chart"><ResponsiveContainer width="100%" height="100%"><BarChart data={chartData} margin={{ top: 12, right: 8, left: -18, bottom: 3 }}><CartesianGrid stroke="#dce7ec" vertical={false} /><XAxis dataKey="name" tick={{ fill: '#81939f', fontSize: 11 }} axisLine={false} tickLine={false} /><YAxis tick={{ fill: '#81939f', fontSize: 10 }} axisLine={false} tickLine={false} tickFormatter={(v) => v >= 1000 ? `${Math.round(v / 1000)}k` : String(v)} /><Tooltip content={<ChartTooltip />} /><Bar dataKey="records" name="processed cycle rows" radius={[5, 5, 0, 0]}>{chartData.map((_, index) => <Cell key={index} fill={COLORS[index % COLORS.length]} />)}</Bar></BarChart></ResponsiveContainer></div><div className="chart-footnote">MATR diagnostic data has no unified processed row count. Mendeley is one pack sequence, not 3,000 independent batteries.</div></div>
+      <div className="panel records-panel"><div className="panel-heading"><div><span className="eyebrow">Processed cohort scale</span><h3>Records in modeling tables</h3></div><span className="muted-label">Actual repository counts</span></div><div className="chart-area records-chart"><ResponsiveContainer width="100%" height="100%"><BarChart data={chartData} margin={{ top: 12, right: 8, left: -18, bottom: 3 }}><CartesianGrid stroke="#e4d9ca" vertical={false} /><XAxis dataKey="name" tick={{ fill: '#9b8a76', fontSize: 11 }} axisLine={false} tickLine={false} /><YAxis tick={{ fill: '#9b8a76', fontSize: 10 }} axisLine={false} tickLine={false} tickFormatter={(v) => v >= 1000 ? `${Math.round(v / 1000)}k` : String(v)} /><Tooltip content={<ChartTooltip />} /><Bar dataKey="records" name="processed cycle rows" radius={[5, 5, 0, 0]}>{chartData.map((_, index) => <Cell key={index} fill={COLORS[index % COLORS.length]} />)}</Bar></BarChart></ResponsiveContainer></div><div className="chart-footnote">MATR diagnostic data has no unified processed row count. Mendeley is one pack sequence, not 3,000 independent batteries.</div></div>
     </div>
     <div className="panel schema-panel"><div className="panel-heading"><div><span className="eyebrow">Feature and target schema</span><h3>What each field means in the experiment</h3></div><label className="search-box"><Search size={15} /><input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search fields" aria-label="Search dataset fields" /></label></div><div className="table-scroll"><table><thead><tr><th>Field / signal</th><th>Type / unit</th><th>Documented meaning</th><th>Role</th></tr></thead><tbody>{filtered.map((row, index) => <tr key={`${row[0]}-${index}`}><td><code>{row[0]}</code></td><td>{row[1]}</td><td>{row[2]}</td><td><span className="role-tag">{row[3]}</span></td></tr>)}</tbody></table>{filtered.length === 0 && <div className="empty-state">No documented fields match “{query}”.</div>}</div></div>
     <div className="section-endnote"><span>03 / 06</span><span>Feature summaries are examples of the verified model schema; not every feature appears in every dataset or model.</span></div>
@@ -167,7 +181,7 @@ function ModelSection() {
     <SectionHeading number="02" eyebrow="The model approach" title="Three ideas for more trustworthy estimates" body="The research compares familiar baselines with models that learn battery history, charging behavior, and sensor reliability." />
     <div className="model-showcase-grid">
       <article className="model-showcase-card"><span className="showcase-count">01 · LEARN FROM SIGNALS</span><div className="showcase-card-icon"><BrainCircuit size={20} /></div><h3>Sequence learning + survival analysis</h3><p>A CNN-LSTM learns patterns within cell curves and across cycles. DeepSurv includes batteries whose end of life was not observed.</p><div className="showcase-value"><strong>Why it matters</strong><span>Uses censored battery histories instead of discarding them.</span></div></article>
-      <article className="model-showcase-card featured"><span className="showcase-count">02 · USE CHARGING CONTEXT</span><div className="showcase-card-icon"><Activity size={20} /></div><h3>Protocol-aware hybrid prediction</h3><p>Combines early measured history with voltage-capacity curve shape and charging-protocol descriptors.</p><div className="showcase-value"><strong>One measured result · MATR RUL at cycle 100</strong><span>Physics/protocol Ridge point head: MAE 32.23 cycles vs standard CatBoost: 36.73 cycles (43 held-out EOL cells). That is 12.2% lower MAE. Hybrid CatBoost scored 41.65 cycles and did not improve over CatBoost.</span></div></article>
+      <article className="model-showcase-card featured"><span className="showcase-count">02 · USE CHARGING CONTEXT</span><div className="showcase-card-icon"><Activity size={20} /></div><h3>Protocol-aware hybrid prediction</h3><p>Combines early measured history with voltage-capacity curve shape and charging-protocol descriptors.</p><div className="showcase-value"><strong>Measured head-to-head · 100-cycle RUL</strong><span>Both Ridge and CatBoost hybrid heads are shown beside standard baselines on the same cell-fold manifest. Open the matched comparison in Results; the event cohort is small, so the paired uncertainty is shown with the scores.</span></div></article>
       <article className="model-showcase-card"><span className="showcase-count">03 · CHECK THE EVIDENCE</span><div className="showcase-card-icon"><ShieldCheck size={20} /></div><h3>Sensor trust and decision gating</h3><p>Quality checks and anomaly evidence inform when the system should predict, flag, verify, or abstain.</p><div className="showcase-value"><strong>Why it matters</strong><span>An estimate can be withheld when supporting evidence is weak.</span></div></article>
     </div>
     <div className="baseline-note"><span className="baseline-note-mark"><Layers3 size={16} /></span><p><strong>Baselines keep the comparison honest.</strong> Ridge, Random Forest, Extra Trees, CatBoost, and XGBoost show whether added model complexity improves a specific task.</p></div>
@@ -217,6 +231,7 @@ function EvaluationSection() {
   const rows = useMemo(() => evaluationRows(selected), [selected]);
   const isR2 = metric === 'r2';
   const isAnomaly = selected === 'Synthetic anomaly';
+  const historicalRulSnapshot = selected.startsWith('MATR RUL');
   const metricChoices = isAnomaly ? ['precision', 'recall', 'f1', 'pr_auc'] as const : ['mae', 'rmse', 'r2'] as const;
   const effectiveMetric = metricChoices.some((value) => value === metric) ? metric : (isAnomaly ? 'f1' : 'mae');
   const chartRows = rows.filter((item) => Number.isFinite(item[effectiveMetric])).map((item) => ({ name: shortName(item.model), score: num(item[effectiveMetric]), full: item.model, n: item.n }));
@@ -224,16 +239,91 @@ function EvaluationSection() {
   const shapRows = data.shap.filter((row) => row.model === shapChoice).slice(0, 8).map((row) => ({ feature: row.feature, value: num(row.mean_abs_shap) }));
   return <section className="page-section" id="evaluation">
     <SectionHeading number="03" eyebrow="Measured results" title="See where the models help—and where they do not" body="Compare like-for-like tasks using stored held-out results. Choose an evaluation below to see model scores for that specific dataset and target." />
+    <ResearchEvaluationPanel />
     <div className="evaluation-controls panel"><div className="select-wrap"><span className="eyebrow">Evaluation slice</span><select value={selected} onChange={(event) => { const value = event.target.value; setSelected(value); if (value === 'Synthetic anomaly') setMetric('f1'); else if (metric === 'precision' || metric === 'recall' || metric === 'f1' || metric === 'pr_auc') setMetric('mae'); }}>{evaluationOptions.map((item) => <option key={item}>{item}</option>)}</select><ChevronDown size={15} /></div><div className="metric-switch"><span>Chart metric</span>{metricChoices.map((item) => <button key={item} className={effectiveMetric === item ? 'active' : ''} onClick={() => setMetric(item)}>{item.toUpperCase()}</button>)}</div><span className="split-chip"><ShieldCheck size={14} /> Cell / battery grouped validation</span></div>
-    <div className="results-grid"><div className="panel score-chart-panel"><div className="panel-heading"><div><span className="eyebrow">Out-of-fold scores</span><h3>{selected}</h3></div><span className="outline-chip">{isAnomaly || isR2 ? 'Higher is better' : 'Lower is better'}</span></div><div className="chart-area score-chart"><ResponsiveContainer width="100%" height="100%"><BarChart data={chartRows} layout="vertical" margin={{ top: 5, right: 26, left: 18, bottom: 5 }}><CartesianGrid stroke="#dce7ec" horizontal={false} /><XAxis type="number" tick={{ fill: '#81939f', fontSize: 10 }} axisLine={false} tickLine={false} /><YAxis type="category" dataKey="name" width={120} tick={{ fill: '#536d7a', fontSize: 11 }} axisLine={false} tickLine={false} /><Tooltip content={<ChartTooltip />} /><Bar dataKey="score" name={effectiveMetric.toUpperCase()} radius={[0, 5, 5, 0]}>{chartRows.map((row, index) => <Cell key={row.full} fill={row.full.includes('PhysicsProtocol') ? '#248777' : COLORS[index % COLORS.length]} />)}</Bar></BarChart></ResponsiveContainer></div><p className="chart-footnote">{isAnomaly ? 'Synthetic corruption labels only; do not interpret as real sensor-fault validation.' : isR2 ? 'R² can be negative when predictions are worse than a constant mean estimate.' : 'Error units follow the selected target. Different datasets and label definitions are not pooled.'}</p></div></div>
+    {historicalRulSnapshot && <div className="research-api-state">This is a retained earlier evaluation snapshot. Its training and fold setup differs from the current matched-fold registry above; use <strong>Matched RUL benchmark</strong> and <strong>Hybrid head-to-head</strong> for the standardized comparison.</div>}
+    <div className="results-grid"><div className="panel score-chart-panel"><div className="panel-heading"><div><span className="eyebrow">Out-of-fold scores</span><h3>{selected}</h3></div><span className="outline-chip">{isAnomaly || isR2 ? 'Higher is better' : 'Lower is better'}</span></div><div className="chart-area score-chart"><ResponsiveContainer width="100%" height="100%"><BarChart data={chartRows} layout="vertical" margin={{ top: 5, right: 26, left: 18, bottom: 5 }}><CartesianGrid stroke="#e4d9ca" horizontal={false} /><XAxis type="number" tick={{ fill: '#9b8a76', fontSize: 10 }} axisLine={false} tickLine={false} /><YAxis type="category" dataKey="name" width={120} tick={{ fill: '#796852', fontSize: 11 }} axisLine={false} tickLine={false} /><Tooltip content={<ChartTooltip />} /><Bar dataKey="score" name={effectiveMetric.toUpperCase()} radius={[0, 5, 5, 0]}>{chartRows.map((row, index) => <Cell key={row.full} fill={row.full.includes('PhysicsProtocol') ? '#9a7955' : COLORS[index % COLORS.length]} />)}</Bar></BarChart></ResponsiveContainer></div><p className="chart-footnote">{isAnomaly ? 'Synthetic corruption labels only; do not interpret as real sensor-fault validation.' : isR2 ? 'R² can be negative when predictions are worse than a constant mean estimate.' : 'Error units follow the selected target. Different datasets and label definitions are not pooled.'}</p></div></div>
     <details className="research-accordion results-detail-accordion"><summary><span><strong>View all model scores</strong><small>Detailed errors and sample counts for the selected evaluation</small></span><ChevronDown size={17} /></summary>
       <div className="panel metric-table-panel"><div className="panel-heading"><div><span className="eyebrow">Score register</span><h3>Actual evaluation rows</h3></div><Table2 size={17} /></div><div className="table-scroll"><table><thead>{isAnomaly ? <tr><th>Detector</th><th>n</th><th>Precision</th><th>Recall</th><th>F1</th><th>PR-AUC</th><th>TN / FP / FN / TP</th></tr> : <tr><th>Model</th><th>n</th><th>MAE</th><th>RMSE</th><th>R²</th></tr>}</thead><tbody>{rows.map((row, index) => <tr key={`${row.model}-${index}`} className={String(row.model).includes('PhysicsProtocol') ? 'hybrid-row' : ''}><td><span className="table-model-mark" />{row.model}</td><td>{row.n ?? '—'}</td>{isAnomaly ? <><td>{fmt(row.precision, 3)}</td><td>{fmt(row.recall, 3)}</td><td>{fmt(row.f1, 3)}</td><td>{fmt(row.pr_auc, 3)}</td><td className="matrix-cell">{formatConfusion(row.confusion_matrix_tn_fp_fn_tp)}</td></> : <><td>{fmt(row.mae, 3)}</td><td>{fmt(row.rmse, 3)}</td><td>{fmt(row.r2, 3)}</td></>}</tr>)}</tbody></table>{rows.length === 0 && <div className="empty-state">No numeric score is recorded for this slice.</div>}</div></div>
     </details>
-    <details className="research-accordion results-detail-accordion"><summary><span><strong>More research evidence</strong><small>Training progress, feature attribution, cross-dataset checks, and simulated sensor faults</small></span><ChevronDown size={17} /></summary><div className="analytics-grid"><div className="panel analytics-panel"><div className="panel-heading"><div><span className="eyebrow">Recorded training trace</span><h3>{trainingPhase === 'autoencoder' ? 'Masked reconstruction loss' : 'DeepSurv Cox loss'}</h3></div><div className="filter-pills compact">{(['autoencoder','deepsurv'] as const).map((phase) => <button key={phase} className={trainingPhase === phase ? 'active' : ''} onClick={() => setTrainingPhase(phase)}>{phase === 'autoencoder' ? 'Autoencoder' : 'DeepSurv'}</button>)}</div></div><div className="chart-area training-chart"><ResponsiveContainer width="100%" height="100%"><LineChart data={trainRows} margin={{ top: 10, right: 18, left: -20, bottom: 0 }}><CartesianGrid stroke="#dce7ec" vertical={false} /><XAxis dataKey="epoch" tick={{ fill: '#81939f', fontSize: 10 }} axisLine={false} tickLine={false} /><YAxis tick={{ fill: '#81939f', fontSize: 10 }} axisLine={false} tickLine={false} /><Tooltip content={<ChartTooltip />} /><Line type="monotone" dataKey={trainingPhase === 'autoencoder' ? 'train_masked_mse' : 'train_cox_npll'} name={trainingPhase === 'autoencoder' ? 'Mean masked reconstruction MSE' : 'Mean Cox negative log partial likelihood'} stroke="#248777" dot={false} strokeWidth={2} /></LineChart></ResponsiveContainer></div><div className="chart-footnote">Epoch values are averaged across logged folds. Training logs contain no validation-loss series; plot shows training values only.</div></div>
-      <div className="panel analytics-panel shap-panel"><div className="panel-heading"><div><span className="eyebrow">Computed SHAP values</span><h3>Feature attribution comparison</h3></div><select className="mini-select" value={shapChoice} onChange={(event) => setShapChoice(event.target.value)}>{['MATR SoH XGBoost','MATR SoH CatBoost','MATR RUL XGBoost','MATR RUL CatBoost','NASA SoH XGBoost','NASA SoH CatBoost'].map((value) => <option key={value}>{value}</option>)}</select></div><div className="chart-area shap-chart"><ResponsiveContainer width="100%" height="100%"><BarChart data={shapRows} layout="vertical" margin={{ top: 4, right: 18, left: 18, bottom: 2 }}><CartesianGrid stroke="#dce7ec" horizontal={false} /><XAxis type="number" tick={{ fill: '#81939f', fontSize: 10 }} axisLine={false} tickLine={false} /><YAxis type="category" dataKey="feature" width={148} tick={{ fill: '#536d7a', fontSize: 10 }} axisLine={false} tickLine={false} /><Tooltip content={<ChartTooltip />} /><Bar dataKey="value" name="mean |SHAP|" fill="#5c9f96" radius={[0, 4, 4, 0]} /></BarChart></ResponsiveContainer></div><div className="chart-footnote">Attribution values describe this fitted model and feature set; they are not causal effects or predicted targets. The protocol hybrid has no recorded SHAP file.</div></div></div>
+    <details className="research-accordion results-detail-accordion"><summary><span><strong>More research evidence</strong><small>Training progress, feature attribution, cross-dataset checks, and simulated sensor faults</small></span><ChevronDown size={17} /></summary><div className="analytics-grid"><div className="panel analytics-panel"><div className="panel-heading"><div><span className="eyebrow">Recorded training trace</span><h3>{trainingPhase === 'autoencoder' ? 'Masked reconstruction loss' : 'DeepSurv Cox loss'}</h3></div><div className="filter-pills compact">{(['autoencoder','deepsurv'] as const).map((phase) => <button key={phase} className={trainingPhase === phase ? 'active' : ''} onClick={() => setTrainingPhase(phase)}>{phase === 'autoencoder' ? 'Autoencoder' : 'DeepSurv'}</button>)}</div></div><div className="chart-area training-chart"><ResponsiveContainer width="100%" height="100%"><LineChart data={trainRows} margin={{ top: 10, right: 18, left: -20, bottom: 0 }}><CartesianGrid stroke="#e4d9ca" vertical={false} /><XAxis dataKey="epoch" tick={{ fill: '#9b8a76', fontSize: 10 }} axisLine={false} tickLine={false} /><YAxis tick={{ fill: '#9b8a76', fontSize: 10 }} axisLine={false} tickLine={false} /><Tooltip content={<ChartTooltip />} /><Line type="monotone" dataKey={trainingPhase === 'autoencoder' ? 'train_masked_mse' : 'train_cox_npll'} name={trainingPhase === 'autoencoder' ? 'Mean masked reconstruction MSE' : 'Mean Cox negative log partial likelihood'} stroke="#9a7955" dot={false} strokeWidth={2} /></LineChart></ResponsiveContainer></div><div className="chart-footnote">Epoch values are averaged across logged folds. Training logs contain no validation-loss series; plot shows training values only.</div></div>
+      <div className="panel analytics-panel shap-panel"><div className="panel-heading"><div><span className="eyebrow">Computed SHAP values</span><h3>Feature attribution comparison</h3></div><select className="mini-select" value={shapChoice} onChange={(event) => setShapChoice(event.target.value)}>{['MATR SoH XGBoost','MATR SoH CatBoost','MATR RUL XGBoost','MATR RUL CatBoost','NASA SoH XGBoost','NASA SoH CatBoost'].map((value) => <option key={value}>{value}</option>)}</select></div><div className="chart-area shap-chart"><ResponsiveContainer width="100%" height="100%"><BarChart data={shapRows} layout="vertical" margin={{ top: 4, right: 18, left: 18, bottom: 2 }}><CartesianGrid stroke="#e4d9ca" horizontal={false} /><XAxis type="number" tick={{ fill: '#9b8a76', fontSize: 10 }} axisLine={false} tickLine={false} /><YAxis type="category" dataKey="feature" width={148} tick={{ fill: '#796852', fontSize: 10 }} axisLine={false} tickLine={false} /><Tooltip content={<ChartTooltip />} /><Bar dataKey="value" name="mean |SHAP|" fill="#92704d" radius={[0, 4, 4, 0]} /></BarChart></ResponsiveContainer></div><div className="chart-footnote">Attribution values describe this fitted model and feature set; they are not causal effects or predicted targets. The protocol hybrid has no recorded SHAP file.</div></div></div>
     <div className="cross-anomaly-grid"><CrossDomainPanel /><AnomalyPanel /></div></details>
     <div className="section-endnote"><span>03 / 04</span><span>Results are from offline evaluation. The anomaly test uses simulated faults, not observed field failures.</span></div>
   </section>;
+}
+
+type ResearchResultSet = { status: string; source: string; evaluation_status?: string; cohort?: Record<string, unknown>; rows: Record<string, unknown>[] };
+type ResearchPayload = { status: string; results?: Record<string, ResearchResultSet> };
+
+function ResearchEvaluationPanel() {
+  const [payload, setPayload] = useState<ResearchPayload | null>(null);
+  const [error, setError] = useState('');
+  const [category, setCategory] = useState('benchmark');
+  useEffect(() => {
+    const api = ((import.meta.env.VITE_API_BASE_URL as string | undefined) || 'http://127.0.0.1:8000/api').replace(/\/$/, '');
+    let active = true;
+    fetch(`${api}/research/evaluation`).then(async (response) => {
+      if (!response.ok) throw new Error(`Research results API returned HTTP ${response.status}`);
+      return await response.json() as ResearchPayload;
+    }).then((value) => { if (active) setPayload(value); }).catch((reason: unknown) => {
+      if (active) setError(reason instanceof Error ? reason.message : 'Research results API is unavailable.');
+    });
+    return () => { active = false; };
+  }, []);
+  const result = payload?.results?.[category];
+  const columns: Record<string, string[]> = {
+    benchmark: ['model', 'landmark', 'event_cells', 'censored_cells', 'mae', 'rmse', 'r2', 'mean_fold_mae', 'sd_fold_mae', 'harrell_c_index_all_cells'],
+    hybrid_claim: ['model', 'n_event_cells', 'mae', 'rmse', 'r2'],
+    hybrid_claim_uncertainty: ['hybrid_model', 'baseline_model', 'paired_event_cells', 'observed_mae_reduction_cycles', 'bootstrap_95pct_low_cycles', 'bootstrap_95pct_high_cycles', 'observed_relative_mae_reduction_percent', 'bootstrap_95pct_low_percent', 'bootstrap_95pct_high_percent'],
+    trajectory: ['model', 'family', 'observation_likelihood', 'landmark', 'n_event_cells', 'mae', 'rmse', 'r2', 'best_tree', 'tree_mae', 'baseline_cpdt_mae', 'multiview_mae_mean'],
+    survival: ['model', 'landmark', 'folds', 'events_mean', 'uno_c_mean', 'uno_c_sd', 'ibs_mean', 'mean_td_auc', 'supported_horizons_mean'],
+    calibration: ['landmark', 'nominal_coverage', 'calibration_event_cells', 'test_event_cells', 'empirical_coverage', 'mean_width_cycles', 'status'],
+    ood: ['landmark', 'train_cells', 'calibration_cells', 'test_cells', 'test_in_cohort_flag_rate', 'synthetic_shift_detection_rate'],
+    ood_stress: ['landmark', 'scenario', 'n_cells', 'flag_rate', 'mean_score', 'synthetic_label', 'train_cells', 'calibration_cells', 'test_cells'],
+    stage_replication: ['model', 'landmark', 'seed_runs', 'mae_mean', 'mae_sd', 'rmse_mean', 'r2_mean'],
+    stages: ['model', 'landmark', 'n_event_cells', 'mae', 'rmse', 'r2', 'features'],
+  };
+  const labels: Record<string, string> = { benchmark: 'Matched RUL benchmark', hybrid_claim: 'Hybrid head-to-head', hybrid_claim_uncertainty: 'Hybrid paired uncertainty', trajectory: 'Trajectory models', survival: 'Survival metrics', calibration: 'RUL intervals', ood: 'OOD screen', ood_stress: 'OOD stress suite', stages: 'Stage features', stage_replication: 'Stage replication' };
+  const keys = columns[category] || [];
+  const rows = result?.rows ?? [];
+  const numeric = (row: Record<string, unknown>, key: string): number | undefined => typeof row[key] === 'number' ? row[key] as number : undefined;
+  const chartRows: Array<Record<string, string | number | undefined>> = category === 'benchmark' ? [...new Set(rows.map((row) => Number(row.landmark)))].map((landmark) => { const atCycle = rows.filter((row) => Number(row.landmark) === landmark); return { landmark, cpdt: numeric(atCycle.find((row) => row.model === 'CPDT-RUL_joint') || {}, 'mae'), extraTrees: numeric(atCycle.find((row) => row.model === 'ExtraTrees') || {}, 'mae') }; })
+    : category === 'hybrid_claim' ? rows.map((row) => ({ model: String(row.model), mae: numeric(row, 'mae') }))
+    : category === 'trajectory' ? rows.filter((row) => row.model === 'power_law__gaussian').map((row) => ({ landmark: Number(row.landmark), tree: numeric(row, 'tree_mae'), cpdt: numeric(row, 'baseline_cpdt_mae'), multiview: numeric(row, 'multiview_mae_mean'), candidate: numeric(row, 'mae') }))
+    : category === 'survival' ? [...new Set(rows.map((row) => Number(row.landmark)))].map((landmark) => { const atCycle = rows.filter((row) => Number(row.landmark) === landmark); const mv = atCycle.find((row) => row.model === 'multiview_reference'); const pw = atCycle.find((row) => row.model === 'power_law__gaussian'); return { landmark, multiview: mv ? numeric(mv, 'uno_c_mean') : undefined, powerlaw: pw ? numeric(pw, 'uno_c_mean') : undefined }; })
+    : category === 'calibration' ? rows.filter((row) => row.nominal_coverage === 0.9).map((row) => ({ landmark: Number(row.landmark), nominal: numeric(row, 'nominal_coverage'), observed: numeric(row, 'empirical_coverage') }))
+    : category === 'ood' ? rows.map((row) => ({ landmark: Number(row.landmark), inCohort: numeric(row, 'test_in_cohort_flag_rate'), synthetic: numeric(row, 'synthetic_shift_detection_rate') }))
+    : category === 'ood_stress' ? []
+    : [...new Set(rows.map((row) => Number(row.landmark)))].map((landmark) => { const atCycle = rows.filter((row) => Number(row.landmark) === landmark); const base = atCycle.find((row) => row.model === 'base'); const combo = atCycle.find((row) => row.model === 'base_plus_stage'); const stage = atCycle.find((row) => row.model === 'stage_only'); return { landmark, base: base ? numeric(base, 'mae') : undefined, combined: combo ? numeric(combo, 'mae') : undefined, stage: stage ? numeric(stage, 'mae') : undefined }; });
+  const cohort = result?.cohort;
+  const hybridRidge = category === 'hybrid_claim' ? rows.find((row) => String(row.model).startsWith('PhysicsProtocol_Ridge')) : undefined;
+  const hybridBaselineRows = category === 'hybrid_claim' ? rows.filter((row) => !String(row.model).startsWith('PhysicsProtocol_')) : [];
+  const bestHybridBaseline = [...hybridBaselineRows].sort((a, b) => Number(a.mae) - Number(b.mae))[0];
+  const hybridBootstrap = payload?.results?.hybrid_claim_uncertainty?.rows?.find((row) => row.baseline_model === bestHybridBaseline?.model);
+  return <details className="research-accordion research-results-accordion">
+    <summary><span><strong>OJAS research evaluation</strong><small>Versioned matched RUL benchmarks, trajectory, survival, calibration, OOD, and stage results loaded from FastAPI</small></span><ChevronDown size={17} /></summary>
+    <div className="research-results-body">
+      <div className="research-results-toolbar"><div className="research-result-tabs">{Object.entries(labels).map(([key, label]) => <button key={key} className={category === key ? 'active' : ''} onClick={() => setCategory(key)}>{label}</button>)}</div><span className="outline-chip">{result?.evaluation_status === 'offline_evaluation' ? 'Saved offline evaluation' : 'API result'}</span></div>
+      {cohort && <p className="research-cohort-note">{String(cohort.cells)} canonical MATR cells · {String(cohort.observed_events)} observed EOL · {String(cohort.right_censored)} right-censored · EOL {String(cohort.eol_threshold_ah)} Ah. All observed events are from the June 2017 batch.</p>}
+      {error && <div className="research-api-state error">Research results unavailable: {error}. Start FastAPI to load the saved evaluation records.</div>}
+      {!error && !payload && <div className="research-api-state">Loading saved research results from the backend…</div>}
+      {result?.status === 'unavailable' && <div className="research-api-state">{result.source}: saved metrics are unavailable. No values are substituted.</div>}
+      {result?.status === 'available' && <><div className="research-data-source">{result.source} · values below are loaded from saved evaluation artifacts; see split/sample counts per row.</div>
+        {chartRows.length > 0 && <div className="research-live-chart"><ResponsiveContainer width="100%" height="100%">
+          {category === 'hybrid_claim' ? <BarChart data={chartRows} layout="vertical" margin={{ top: 8, right: 16, left: 18, bottom: 4 }}><CartesianGrid stroke="#e4d9ca" horizontal={false} /><XAxis type="number" tick={{ fill: '#8a7965', fontSize: 10 }} /><YAxis type="category" dataKey="model" width={280} tick={{ fill: '#8a7965', fontSize: 9 }} /><Tooltip /><Bar dataKey="mae" name="100-cycle RUL MAE · cycles" fill="#92704d" radius={[0, 4, 4, 0]} /></BarChart>
+          : category === 'benchmark' ? <LineChart data={chartRows} margin={{ top: 8, right: 16, left: 0, bottom: 4 }}><CartesianGrid stroke="#e4d9ca" vertical={false} /><XAxis dataKey="landmark" tick={{ fill: '#8a7965', fontSize: 10 }} /><YAxis tick={{ fill: '#8a7965', fontSize: 10 }} /><Tooltip /><Legend /><Line dataKey="cpdt" name="CPDT-RUL joint MAE" stroke="#92704d" strokeWidth={2} dot /><Line dataKey="extraTrees" name="Extra Trees MAE" stroke="#b28a56" strokeWidth={2} dot /></LineChart>
+          : category === 'trajectory' ? <LineChart data={chartRows} margin={{ top: 8, right: 16, left: 0, bottom: 4 }}><CartesianGrid stroke="#e4d9ca" vertical={false} /><XAxis dataKey="landmark" tick={{ fill: '#8a7965', fontSize: 10 }} /><YAxis tick={{ fill: '#8a7965', fontSize: 10 }} /><Tooltip /><Legend /><Line dataKey="tree" name="Best tree MAE" stroke="#92704d" strokeWidth={2} dot /><Line dataKey="cpdt" name="Baseline CPDT MAE" stroke="#b28a56" strokeWidth={2} dot /><Line dataKey="multiview" name="Multi-view MAE mean" stroke="#ad9473" strokeWidth={2} dot /><Line dataKey="candidate" name="Power-law Gaussian MAE" stroke="#85725e" strokeWidth={2} dot /></LineChart>
+            : category === 'survival' ? <LineChart data={chartRows} margin={{ top: 8, right: 16, left: 0, bottom: 4 }}><CartesianGrid stroke="#e4d9ca" vertical={false} /><XAxis dataKey="landmark" tick={{ fill: '#8a7965', fontSize: 10 }} /><YAxis domain={[0, 1]} tick={{ fill: '#8a7965', fontSize: 10 }} /><Tooltip /><Legend /><Line dataKey="multiview" name="Multi-view Uno C-index" stroke="#92704d" strokeWidth={2} dot /><Line dataKey="powerlaw" name="Power-law Uno C-index" stroke="#b28a56" strokeWidth={2} dot /></LineChart>
+            : category === 'stages' ? <LineChart data={chartRows} margin={{ top: 8, right: 16, left: 0, bottom: 4 }}><CartesianGrid stroke="#e4d9ca" vertical={false} /><XAxis dataKey="landmark" tick={{ fill: '#8a7965', fontSize: 10 }} /><YAxis tick={{ fill: '#8a7965', fontSize: 10 }} /><Tooltip /><Legend /><Line dataKey="base" name="Existing tabular MAE" stroke="#92704d" strokeWidth={2} dot /><Line dataKey="combined" name="Tabular + stage MAE" stroke="#b28a56" strokeWidth={2} dot /><Line dataKey="stage" name="Stage-only MAE" stroke="#ad9473" strokeWidth={2} dot /></LineChart>
+          : <BarChart data={chartRows} margin={{ top: 8, right: 16, left: 0, bottom: 4 }}><CartesianGrid stroke="#e4d9ca" vertical={false} /><XAxis dataKey="landmark" tick={{ fill: '#8a7965', fontSize: 10 }} /><YAxis domain={[0, 1]} tick={{ fill: '#8a7965', fontSize: 10 }} /><Tooltip /><Legend />{category === 'calibration' ? <><Bar dataKey="nominal" name="Nominal coverage" fill="#ad9473" /><Bar dataKey="observed" name="Held-out coverage" fill="#92704d" /></> : <><Bar dataKey="inCohort" name="In-cohort flag rate" fill="#ad9473" /><Bar dataKey="synthetic" name="Synthetic shift detected" fill="#b28a56" /></>}</BarChart>}
+        </ResponsiveContainer></div>}
+        <div className="table-scroll research-table-scroll"><table><thead><tr>{keys.map((key) => <th key={key}>{key.replaceAll('_', ' ')}</th>)}</tr></thead><tbody>{rows.map((row, index) => <tr key={`${category}-${index}`}>{keys.map((key) => { const value = row[key]; const display = typeof value === 'number' ? (key.includes('coverage') || key.includes('rate') || key.includes('percent') ? `${value.toFixed(2)}%` : Number(value.toFixed(3))) : value == null ? 'N/A' : String(value); return <td key={key}>{display}</td>; })}</tr>)}</tbody></table>{rows.length === 0 && <div className="empty-state">No saved result rows for this evaluation.</div>}</div>
+        {category === 'hybrid_claim' && hybridRidge && bestHybridBaseline && <p className="chart-footnote">On the matched five-fold cell manifest, the Ridge hybrid MAE is {fmt(hybridRidge.mae, 2)} cycles versus {String(bestHybridBaseline.model)} at {fmt(bestHybridBaseline.mae, 2)} cycles ({fmt(100 * (Number(bestHybridBaseline.mae) - Number(hybridRidge.mae)) / Number(bestHybridBaseline.mae), 1)}% lower on these 43 observed-event cells). A paired cell bootstrap gives a 95% MAE-reduction range of {fmt(hybridBootstrap?.bootstrap_95pct_low_cycles, 2)} to {fmt(hybridBootstrap?.bootstrap_95pct_high_cycles, 2)} cycles, which crosses zero. The earlier 12.2% figure used a different fold assignment and is retained only as a historical report result.</p>}
+        {category === 'hybrid_claim_uncertainty' && <p className="chart-footnote">Bootstrap resamples are paired by cell over the fixed observed-event cohort. The cohort has only 43 complete EOL cells, so this uncertainty range is exploratory and does not establish population-level significance.</p>}
+        <p className="chart-footnote">Survival ranking, point RUL error, trajectory fit, and interval calibration are different outcomes. The available EOL event count is small; the calibration and OOD screens are exploratory.</p></>}
+    </div>
+  </details>;
 }
 
 function MetricsSection() {
@@ -256,7 +346,7 @@ function MetricsSection() {
     <SectionHeading number="05" eyebrow="Targets, outputs & evaluation metrics" title="What the models estimate—and how they are scored" body="Predicted targets, derived scores, and evaluation metrics are different quantities. Select a target card, then compare its evaluation measure." />
     <div className="target-grid">{targets.map((target) => <article className={`target-card ${target.color}`} key={target.symbol}><div className="target-symbol">{target.symbol}</div><div><span>{target.type}</span><h3>{target.title}</h3><p>{target.body}</p></div></article>)}</div>
     <div className="metric-explainer"><div className="metric-explainer-title"><span className="eyebrow">Evaluation metrics · not model targets</span><h3>Read the score in its own units</h3><p>Use regression errors for numeric estimates, concordance for survival ordering, and precision/recall measures for anomaly detection.</p></div><div className="metric-definition-grid">{metrics.map(([label, title, body]) => <div key={label}><strong>{label}</strong><span>{title}</span><p>{body}</p></div>)}</div></div>
-    <div className="target-flow"><div><span className="eyebrow">Signal → estimate → decision</span><h3>BatteryMind output chain</h3></div><div className="target-flow-line"><span className="flow-node">Measured cycle signals</span><i>→</i><span className="flow-node lime">SoH / RUL / risk</span><i>→</i><span className="flow-node teal">Trust evidence</span><i>→</i><span className="flow-node amber">PREDICT · VERIFY · ABSTAIN</span></div><p>Decision outputs are gated by quality and evidence rules; the repository does not expose a live prediction endpoint.</p></div>
+    <div className="target-flow"><div><span className="eyebrow">Signal → estimate → decision</span><h3>OJAS output chain</h3></div><div className="target-flow-line"><span className="flow-node">Measured cycle signals</span><i>→</i><span className="flow-node lime">SoH / RUL / risk</span><i>→</i><span className="flow-node teal">Trust evidence</span><i>→</i><span className="flow-node amber">PREDICT · VERIFY · ABSTAIN</span></div><p>The local FastAPI service exposes model inference; stored OOF evaluation remains separate from live sample predictions.</p></div>
     <div className="section-endnote"><span>05 / 07</span><span>SHAP feature attribution is available for selected baseline tree models; it is not interpreted as causal importance.</span></div>
   </section>;
 }
@@ -327,7 +417,7 @@ function EvidenceSection() {
     { title: 'Target vs metric', text: 'SoH, RUL, lifetime, event status, and anomaly score are model targets or outputs. MAE, RMSE, R², F1, PR-AUC, and C-index evaluate those outputs; they are not additional predictions.' },
     { title: 'Censoring and event definition', text: 'MATR survival retains 81 right-censored cells. Event time is observed EOL under the project’s documented 0.88 Ah threshold. NASA and Mendeley definitions are not pooled with MATR.' },
     { title: 'Architecture evidence', text: 'The CNN-LSTM/DeepSurv layer diagram is reconstructed from executable PyTorch definitions and run configuration. Boosted-tree diagrams represent algorithm flow; actual fitted tree topologies are not available. Hybrid feature importance is not presented as SHAP.' },
-    { title: 'Available examples', text: 'The model explorer uses a real OOF prediction row and labels it as offline held-out evidence. No live inference API, production endpoint, or field telemetry is present in the repository.' },
+    { title: 'Available examples', text: 'The Model Playground sends requests to the local FastAPI service and uses saved models with actual dataset measurements. Stored OOF scores remain separate from the final all-cell refit used for interactive inference; no field telemetry is present.' },
   ];
   return <section className="page-section evidence-section" id="evidence">
     <SectionHeading number="07" eyebrow="Evidence & limitations" title="A useful review starts with what the data cannot show" body="The interface keeps implementation status, evaluation evidence, and research limits visible alongside scores." />

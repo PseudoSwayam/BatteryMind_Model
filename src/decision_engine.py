@@ -6,7 +6,11 @@ def decide(sensor_quality, prediction=None, uncertainty=None, shifted=False, ano
            uncertainty_calibrated=False, sensor_issues=False, diagnostic_needed=False,
            target='soh', thresholds=None, rul_interval_width=None):
     t={**DEFAULT_THRESHOLDS,**(thresholds or {})}
-    if sensor_quality is None or sensor_quality<t['abstain_quality']:
+    # Missing sensor-quality evidence is a verification gap, not proof that the
+    # sensor itself is critically unreliable.
+    if sensor_quality is None:
+        return 'VERIFY'
+    if sensor_quality<t['abstain_quality']:
         return 'ABSTAIN'
     if anomaly:
         return 'FLAG'
