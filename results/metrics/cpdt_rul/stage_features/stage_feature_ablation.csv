@@ -1,0 +1,16 @@
+model,landmark,mae,rmse,r2,n_event_cells,split,features
+base,50,41.71326873385012,68.52105295903371,0.1852050912021579,43,same 5-fold GroupKFold cell manifests,existing tabular
+base_plus_stage,50,40.99652454780365,68.64606414167727,0.18222932281915483,43,same 5-fold GroupKFold cell manifests,existing tabular + landmark-only stage
+stage_only,50,43.16669725215116,69.8084263529848,0.15430074772592717,43,same 5-fold GroupKFold cell manifests,landmark-only stage
+base,100,38.86820413436692,64.2756237370198,0.2830434281699431,43,same 5-fold GroupKFold cell manifests,existing tabular
+base_plus_stage,100,40.62552971576229,64.60674823021198,0.2756374048142628,43,same 5-fold GroupKFold cell manifests,existing tabular + landmark-only stage
+stage_only,100,39.31381751478441,63.05590568914578,0.3099957172466127,43,same 5-fold GroupKFold cell manifests,landmark-only stage
+base,150,37.13429894179895,58.83902393182729,-0.04231760285049124,42,same 5-fold GroupKFold cell manifests,existing tabular
+base_plus_stage,150,35.256851851851856,56.34673627213433,0.04411271555400298,42,same 5-fold GroupKFold cell manifests,existing tabular + landmark-only stage
+stage_only,150,33.143378674405895,52.83114955717337,0.1596711495198584,42,same 5-fold GroupKFold cell manifests,landmark-only stage
+base,200,37.50005291005292,57.4526775647762,0.0062212632162707004,42,same 5-fold GroupKFold cell manifests,existing tabular
+base_plus_stage,200,32.6827513227513,52.31844218402527,0.17590218797465185,42,same 5-fold GroupKFold cell manifests,existing tabular + landmark-only stage
+stage_only,200,27.988301230228497,47.068337687868336,0.332998402479331,42,same 5-fold GroupKFold cell manifests,landmark-only stage
+base,400,14.919486111111107,33.314079299070436,0.46375007141395785,40,same 5-fold GroupKFold cell manifests,existing tabular
+base_plus_stage,400,14.637013888888884,34.571279095662426,0.4225125993593908,40,same 5-fold GroupKFold cell manifests,existing tabular + landmark-only stage
+stage_only,400,16.973147949735456,36.04873735224399,0.372098193799943,40,same 5-fold GroupKFold cell manifests,landmark-only stage

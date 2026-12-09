@@ -1,0 +1,16 @@
+feature,importance
+discharge_capacity_ah__slope,1.6751959269808303
+discharge_voltage_std__mean,63.02415689756922
+discharge_voltage_std__std,6.695696310182529
+discharge_voltage_std__last,21.796961013315663
+discharge_voltage_std__slope,56.223857904890295
+discharge_voltage_min_v__mean,96.36007778908736
+discharge_voltage_min_v__std,33.03554004908165
+internal_resistance__mean,2.916291686321753
+internal_resistance__last,13.051043817398824
+q_at_2.0v_ah__slope,43.9760841482121
+q_at_2.2v_ah__mean,71.39096766711943
+q_at_2.2v_ah__std,138.32683154278322
+q_at_3.0v_ah__std,15.518642290534125
+q_at_3.0v_ah__slope,34.66832688845916
+q_at_3.2v_ah__mean,48.41086052970389

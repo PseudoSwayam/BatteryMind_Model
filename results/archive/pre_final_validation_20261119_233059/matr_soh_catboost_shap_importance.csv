@@ -1,0 +1,17 @@
+feature,mean_abs_shap
+cycle_index,1.441447709369185
+discharge_current_mean,1.0240863813302998
+charge_time_source_units,0.8903548723036869
+discharge_voltage_std,0.8560509368458
+internal_resistance,0.576767838762312
+discharge_voltage_mean,0.41802963518666225
+charge_duration_time_units,0.252604518186088
+discharge_current_max,0.24655391165441892
+discharge_current_std,0.22638788740374655
+discharge_voltage_max_v,0.11942906700356395
+discharge_temperature_mean,0.08906057238897207
+discharge_current_min,0.0405936388225188
+discharge_temperature_min,0.026188301928191316
+discharge_temperature_max,0.020380153655301846
+discharge_temperature_std,0.018532460382046194
+discharge_voltage_min_v,0.0

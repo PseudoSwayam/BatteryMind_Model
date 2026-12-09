@@ -1,0 +1,13 @@
+feature,shap_value,prediction,target
+discharge_voltage_min_v__mean,139.67714211831992,1150.0160606349818,Cycle life using first 150 cycles
+q_at_2.0v_ah__std,-75.51531669819535,1150.0160606349818,Cycle life using first 150 cycles
+q_at_2.4v_ah__last,42.543890377909115,1150.0160606349818,Cycle life using first 150 cycles
+q_at_3.2v_ah__mean,35.70784833434181,1150.0160606349818,Cycle life using first 150 cycles
+q_at_2.6v_ah__last,27.74434536667462,1150.0160606349818,Cycle life using first 150 cycles
+q_at_2.0v_ah__slope,-25.25766760855492,1150.0160606349818,Cycle life using first 150 cycles
+discharge_voltage_std__mean,24.305058326527558,1150.0160606349818,Cycle life using first 150 cycles
+q_at_3.0v_ah__last,21.155543829931474,1150.0160606349818,Cycle life using first 150 cycles
+q_at_3.0v_ah__slope,21.027917790359353,1150.0160606349818,Cycle life using first 150 cycles
+q_at_3.2v_ah__std,15.73323177575031,1150.0160606349818,Cycle life using first 150 cycles
+discharge_voltage_min_v__std,14.766382274725839,1150.0160606349818,Cycle life using first 150 cycles
+charge_time_source_units__last,12.827083786386538,1150.0160606349818,Cycle life using first 150 cycles

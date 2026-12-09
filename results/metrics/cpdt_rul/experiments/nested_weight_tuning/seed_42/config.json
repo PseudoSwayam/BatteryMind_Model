@@ -1,0 +1,27 @@
+{
+  "seed": 42,
+  "tuning_epochs": 10,
+  "final_epochs": 30,
+  "candidate_weights": [
+    {
+      "trajectory": 1.0,
+      "survival": 0.05,
+      "masked": 0.025,
+      "next": 0.025
+    },
+    {
+      "trajectory": 1.0,
+      "survival": 0.15,
+      "masked": 0.05,
+      "next": 0.05
+    },
+    {
+      "trajectory": 1.0,
+      "survival": 0.3,
+      "masked": 0.025,
+      "next": 0.025
+    }
+  ],
+  "selection": "lowest mean landmark event-only MAE on inner GroupShuffleSplit cell groups",
+  "outer_split": "5-fold GroupKFold(cell_id)"
+}

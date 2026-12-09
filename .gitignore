@@ -53,8 +53,6 @@ models/
 *.ubj
 *.onnx
 
-# Generated metrics, reports, plots, predictions, and run artifacts
-results/
 
 # Local bundles of ignored datasets, models, and results
 /dataset.zip

@@ -1,0 +1,7 @@
+{
+  "library": "scikit-survival",
+  "version": "0.28.0",
+  "training_fold_censoring": true,
+  "test_cells_disjoint_from_fold_training": true,
+  "outputs": "Independent cross-check of saved trajectory-alternative OOF folds; does not replace original reports."
+}

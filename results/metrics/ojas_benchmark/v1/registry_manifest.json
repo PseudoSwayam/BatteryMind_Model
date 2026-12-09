@@ -1,0 +1,18 @@
+{
+  "registry_version": "ojas_point_rul_v1",
+  "dataset": "MATR published124",
+  "cells": 124,
+  "events": 43,
+  "right_censored": 81,
+  "eol_threshold_ah": 0.88,
+  "manifest_id": "d7d12c4a2cb60356",
+  "manifest_path": "results/metrics/cpdt_rul/split_manifest.json",
+  "seed": 42,
+  "metric_basis": "pooled out-of-fold point metrics, event-only point evaluation; survival metrics in separate tables",
+  "point_regression_training_policy": "exact event labels only; censored cells receive no point target",
+  "versions": {
+    "numpy": "2.4.6",
+    "pandas": "3.0.5"
+  },
+  "baseline_rerun": true
+}

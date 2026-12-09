@@ -1,0 +1,16 @@
+artifact,loadable,object_type,bytes,training_record_exists
+models\mendeley\soh_extratrees.joblib,True,Pipeline,24538410,True
+models\mendeley\soh_ridge.joblib,True,Pipeline,2273,True
+models\nasa\cross_dataset_soh\cross_soh_catboost_phase2.joblib,True,Pipeline,103451,False
+models\nasa\cross_dataset_soh\cross_soh_extratrees_phase2.joblib,True,Pipeline,6340266,False
+models\nasa\cross_dataset_soh\cross_soh_randomforest_phase2.joblib,True,Pipeline,4066530,False
+models\nasa\cross_dataset_soh\cross_soh_ridge_phase2.joblib,True,Pipeline,2265,False
+models\nasa\cross_dataset_soh\cross_soh_xgboost_phase2.joblib,True,Pipeline,444078,False
+models\nasa\isolation_forest.joblib,True,dict,3313301,True
+models\nasa\rul_extratrees.joblib,True,Pipeline,6174826,True
+models\nasa\rul_linearregression.joblib,True,Pipeline,2265,True
+models\nasa\rul_randomforest.joblib,True,Pipeline,3973066,True
+models\nasa\rul_ridge.joblib,True,Pipeline,2169,True
+models\nasa\soh_extratrees.joblib,True,Pipeline,11917994,True
+models\nasa\soh_randomforest.joblib,True,Pipeline,7620458,True
+models\nasa\soh_ridge.joblib,True,Pipeline,2577,True

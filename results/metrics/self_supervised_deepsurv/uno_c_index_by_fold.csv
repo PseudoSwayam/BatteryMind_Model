@@ -1,0 +1,6 @@
+fold,train_cells,train_events,train_censored,test_cells,test_events,test_censored,harrell_c_index,harrell_comparable_pairs,uno_ipcw_c_index,uno_comparable_pairs,uno_pair_weight,censor_km_training_only,absolute_survival_available
+1,99,34,65,25,9,16,0.6966292134831461,178,0.703456161013472,178,188.40660922088705,True,False
+2,99,34,65,25,9,16,0.7094972067039106,179,0.7097775538081376,179,179.48852157943065,True,False
+3,99,34,65,25,9,16,0.8,180,0.8,180,180.0,True,False
+4,99,35,64,25,8,17,0.7621951219512195,164,0.7621951219512195,164,164.0,True,False
+5,100,35,65,24,8,16,0.7692307692307693,156,0.7692307692307693,156,156.0,True,False

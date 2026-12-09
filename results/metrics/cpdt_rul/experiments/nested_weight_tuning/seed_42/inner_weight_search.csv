@@ -1,0 +1,16 @@
+outer_fold,candidate,weights,inner_train_cells,inner_validation_cells,inner_validation_event_cells,macro_landmark_event_mae,tuning_epochs
+1,0,"{""trajectory"": 1.0, ""survival"": 0.05, ""masked"": 0.025, ""next"": 0.025}",79,20,3,85.99099731445312,10
+1,1,"{""trajectory"": 1.0, ""survival"": 0.15, ""masked"": 0.05, ""next"": 0.05}",79,20,3,273.8400708516439,10
+1,2,"{""trajectory"": 1.0, ""survival"": 0.3, ""masked"": 0.025, ""next"": 0.025}",79,20,3,238.60314852396647,10
+2,0,"{""trajectory"": 1.0, ""survival"": 0.05, ""masked"": 0.025, ""next"": 0.025}",79,20,8,88.92415831429618,10
+2,1,"{""trajectory"": 1.0, ""survival"": 0.15, ""masked"": 0.05, ""next"": 0.05}",79,20,8,120.02412845066615,10
+2,2,"{""trajectory"": 1.0, ""survival"": 0.3, ""masked"": 0.025, ""next"": 0.025}",79,20,8,102.95044078826905,10
+3,0,"{""trajectory"": 1.0, ""survival"": 0.05, ""masked"": 0.025, ""next"": 0.025}",79,20,6,99.24297353108724,10
+3,1,"{""trajectory"": 1.0, ""survival"": 0.15, ""masked"": 0.05, ""next"": 0.05}",79,20,6,122.3884324645996,10
+3,2,"{""trajectory"": 1.0, ""survival"": 0.3, ""masked"": 0.025, ""next"": 0.025}",79,20,6,107.75575576782225,10
+4,0,"{""trajectory"": 1.0, ""survival"": 0.05, ""masked"": 0.025, ""next"": 0.025}",79,20,8,113.70461057935442,10
+4,1,"{""trajectory"": 1.0, ""survival"": 0.15, ""masked"": 0.05, ""next"": 0.05}",79,20,8,97.31049499511718,10
+4,2,"{""trajectory"": 1.0, ""survival"": 0.3, ""masked"": 0.025, ""next"": 0.025}",79,20,8,141.94869136810303,10
+5,0,"{""trajectory"": 1.0, ""survival"": 0.05, ""masked"": 0.025, ""next"": 0.025}",80,20,6,150.86449127197267,10
+5,1,"{""trajectory"": 1.0, ""survival"": 0.15, ""masked"": 0.05, ""next"": 0.05}",80,20,6,60.49638010660808,10
+5,2,"{""trajectory"": 1.0, ""survival"": 0.3, ""masked"": 0.025, ""next"": 0.025}",80,20,6,94.23627192179362,10

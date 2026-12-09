@@ -1,0 +1,17 @@
+feature,importance
+cycle_index,22.878150123504586
+discharge_voltage_min_v,0.0
+discharge_voltage_max_v,1.1145762983283591
+discharge_voltage_mean,4.366996359028225
+discharge_voltage_std,8.013239178788593
+discharge_current_min,0.3583402301056261
+discharge_current_max,1.630685796004673
+discharge_current_mean,21.947524376666447
+discharge_current_std,1.3348945616485426
+discharge_temperature_min,0.21811748620080987
+discharge_temperature_max,0.1281035651922581
+discharge_temperature_mean,0.6769427712565421
+discharge_temperature_std,0.17249765507852546
+internal_resistance,16.710601664414714
+charge_time_source_units,17.01085220151976
+charge_duration_time_units,3.4384777322623292

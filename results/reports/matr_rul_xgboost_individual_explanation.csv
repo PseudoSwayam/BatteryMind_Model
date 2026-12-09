@@ -1,0 +1,13 @@
+feature,shap_value,prediction,target
+charge_time_source_units,208.18623,1217.346923828125,RUL
+rolling_capacity_slope_10_ah_per_cycle,202.02026,1217.346923828125,RUL
+internal_resistance,95.22943,1217.346923828125,RUL
+discharge_current_mean,70.575066,1217.346923828125,RUL
+discharge_capacity_ah,52.758263,1217.346923828125,RUL
+capacity_lag_2_ah,47.035927,1217.346923828125,RUL
+capacity_lag_1_ah,32.40071,1217.346923828125,RUL
+discharge_current_std,19.03681,1217.346923828125,RUL
+discharge_voltage_mean,15.293391,1217.346923828125,RUL
+discharge_voltage_std,10.768732,1217.346923828125,RUL
+capacity_fade_rate_ah_per_cycle,8.662148,1217.346923828125,RUL
+discharge_temperature_mean,-7.2026405,1217.346923828125,RUL

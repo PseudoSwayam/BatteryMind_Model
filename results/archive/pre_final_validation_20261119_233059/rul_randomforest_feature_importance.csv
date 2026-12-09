@@ -1,0 +1,12 @@
+task,model,feature,importance
+rul,RandomForest,discharge_capacity_ah,0.6480567032647637
+rul,RandomForest,capacity_lag_1,0.14453412374168034
+rul,RandomForest,capacity_lag_2,0.13147142111875695
+rul,RandomForest,current_mean,0.020952469776197035
+rul,RandomForest,cycle_index,0.020797554816112177
+rul,RandomForest,voltage_mean,0.013653644843623977
+rul,RandomForest,temperature_mean,0.011008312168108868
+rul,RandomForest,internal_resistance,0.004609566347089903
+rul,RandomForest,rolling_capacity_slope,0.002023378959689041
+rul,RandomForest,voltage_std,0.0015208293440478172
+rul,RandomForest,capacity_fade_rate,0.0013719956199303618

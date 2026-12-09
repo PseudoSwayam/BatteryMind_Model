@@ -1,0 +1,13 @@
+feature,shap_value,prediction,target
+cycle_index,-4.7544017,70.76416015625,SoH
+voltage_mean,-2.280586,70.76416015625,SoH
+current_mean,-0.90744424,70.76416015625,SoH
+charge_transfer_resistance,-0.38399804,70.76416015625,SoH
+impedance,-0.1410827,70.76416015625,SoH
+temperature_mean,0.1353721,70.76416015625,SoH
+voltage_std,0.13468279,70.76416015625,SoH
+temperature_std,-0.12555353,70.76416015625,SoH
+temperature_max,0.110509254,70.76416015625,SoH
+current_min,-0.093219966,70.76416015625,SoH
+temperature_min,0.072183825,70.76416015625,SoH
+current_max,-0.07194102,70.76416015625,SoH
