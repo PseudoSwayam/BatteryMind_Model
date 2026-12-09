@@ -24,7 +24,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
 sys.path.insert(0, str(ROOT / "src"))
 from sensortrust import detailed_quality_report  # noqa: E402
-from decision_engine import decide  # noqa: E402
+from decision_engine import decide, decide_with_reason  # noqa: E402
 import train_matr_physics_hybrid as physics  # noqa: E402
 import train_matr_ssl_deepsurv as ssl  # noqa: E402
 from cpdt_rul import CPDTConfig, CPDTRUL, sample_future_trajectories  # noqa: E402
@@ -671,6 +671,12 @@ class ModelService:
                 uncertainty_calibrated=False, sensor_issues=(sensor_quality["sensor_quality_score"] < 85)
                 if sensor_quality is not None else False,
                 target="rul")
+            _, decision_reason_code = decide_with_reason(
+                sensor_quality["sensor_quality_score"] if sensor_quality is not None else None,
+                prediction=median, uncertainty=quantiles[.9] - quantiles[.1], shifted=False,
+                uncertainty_calibrated=False,
+                sensor_issues=(sensor_quality["sensor_quality_score"] < 85) if sensor_quality is not None else False,
+                target="rul")
             return {"model_id": model["id"], "model": model["name"], "task": "rul",
                 "prediction": median if crossing_supported else None, "unit": "cycles",
                 "prediction_label": "AFT median remaining life" if crossing_supported else "No reliable crossing within forecast horizon",
@@ -678,6 +684,7 @@ class ModelService:
                 "rul_status": "estimated" if crossing_supported else "no_reliable_crossing_within_2000_cycles",
                 "survival_crossing_probability_model_implied": crossing_probability,
                 "forecast_horizon_cycles": int(horizon), "decision": decision,
+                "decision_reason_code": decision_reason_code,
                 "sensor_quality_source_cycle": sensor_cycle,
                 "sensor_evidence_status": "available_for_selected_landmark" if sensor_quality is not None else "unavailable_after_archive_cycle_100",
                 "sensor_quality": sensor_quality,
@@ -812,6 +819,12 @@ class ModelService:
             uncertainty=None, shifted=shifted, uncertainty_calibrated=False,
             sensor_issues=(quality["sensor_quality_score"] < 85) if quality is not None else False,
             target="rul")
+        _, decision_reason_code = decide_with_reason(
+            quality["sensor_quality_score"] if quality is not None else None,
+            prediction=trajectory.get("rul_median_cycles"), uncertainty=None,
+            shifted=shifted, uncertainty_calibrated=False,
+            sensor_issues=(quality["sensor_quality_score"] < 85) if quality is not None else False,
+            target="rul")
         decision_reasons: list[str] = []
         if quality is None:
             decision_reasons.append("No same-cycle raw sensor-quality record is available for this landmark.")
@@ -857,6 +870,7 @@ class ModelService:
                 "sensor_quality_source_cycle": sensor_cycle,
                 "sensor_evidence_status": "available_for_selected_landmark" if quality is not None else "unavailable_after_archive_cycle_100",
                 "sensor_quality": quality, "decision": decision,
+                "decision_reason_code": decision_reason_code,
                 "decision_reasons": decision_reasons,
                 "metrics": {"mae": model["metrics"].get(selected_metric)},
                 "source": "actual MATR published-124 measured history",
@@ -1084,8 +1098,14 @@ class ModelService:
         baseline_anomaly = bool(baseline_issues)
         decision = decide(report["sensor_quality_score"], anomaly=anomaly,
                           sensor_issues=anomaly, uncertainty_calibrated=False)
+        _, decision_reason_code = decide_with_reason(
+            report["sensor_quality_score"], anomaly=anomaly, sensor_issues=anomaly,
+            uncertainty_calibrated=False)
         baseline_decision = decide(baseline_report["sensor_quality_score"], anomaly=baseline_anomaly,
                                    sensor_issues=baseline_anomaly, uncertainty_calibrated=False)
+        _, baseline_reason_code = decide_with_reason(
+            baseline_report["sensor_quality_score"], anomaly=baseline_anomaly,
+            sensor_issues=baseline_anomaly, uncertainty_calibrated=False)
         severity = ("critical" if report["sensor_quality_score"] < 40 else
                     "high" if anomaly or report["sensor_quality_score"] < 65 else
                     "moderate" if report["sensor_quality_score"] < 85 else "low")
@@ -1100,8 +1120,10 @@ class ModelService:
                 "baseline_detected_anomalies": baseline_issues or ["No configured SensorTrust threshold was exceeded"],
                 "newly_detected_anomalies": newly_detected or ["No new threshold increase was isolated from the original trace"],
                 "baseline_decision": baseline_decision,
+                "baseline_decision_reason_code": baseline_reason_code,
                 "detected_anomalies": issues or ["No configured SensorTrust threshold was exceeded"],
                 "severity": severity, "decision": decision,
+                "decision_reason_code": decision_reason_code,
                 "prediction_allowed": decision == "PREDICT",
                 "uncertainty_note": "No calibrated prediction interval is available for this sensor test.",
                 "points_original": points(original), "points_modified": points(modified)}

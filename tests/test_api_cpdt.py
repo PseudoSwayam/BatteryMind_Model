@@ -36,6 +36,7 @@ class CPDTAPIIntegrationTests(unittest.TestCase):
         self.assertEqual(body["sensor_evidence_status"], "unavailable_after_archive_cycle_100")
         self.assertIsNone(body["sensor_quality"])
         self.assertEqual(body["decision"], "VERIFY")
+        self.assertEqual(body["decision_reason_code"], "sensor_quality_unavailable")
         self.assertTrue(body["decision_reasons"])
         self.assertIn("No validated CPDT RUL prediction interval", body["decision_reasons"][-1])
         self.assertIn(body["ood_status"], {"shifted", "within_calibration_reference", "unavailable"})
@@ -64,6 +65,16 @@ class CPDTAPIIntegrationTests(unittest.TestCase):
         self.assertEqual(body["results"]["trajectory"]["cohort"]["cells"], 124)
         self.assertGreater(len(body["results"]["survival"]["rows"]), 0)
         self.assertEqual(body["results"]["ood"]["evaluation_status"], "offline_evaluation")
+
+    def test_sensor_test_returns_machine_readable_decision_reasons(self):
+        response = self.client.post("/api/sensor-test", json={
+            "cell_id": self.event_cell, "cycle_index": 50, "fault_type": "temperature_spike",
+        })
+        self.assertEqual(response.status_code, 200, response.text)
+        body = response.json()
+        self.assertIn(body["decision"], {"VERIFY", "FLAG", "ABSTAIN", "PREDICT", "RECOMMEND DIAGNOSTIC"})
+        self.assertTrue(body["decision_reason_code"])
+        self.assertTrue(body["baseline_decision_reason_code"])
 
     def test_research_endpoint_handles_missing_artifact_and_invalid_category(self):
         RESEARCH_ARTIFACTS["test_missing"] = ("results/metrics/not-present.csv", "test fixture")

@@ -96,7 +96,7 @@ Run the additional MATR hybrid experiment after the processed MATR tables are av
 
 This experiment combines early measured history, Q(V) curve summaries and shifts, and parsed fast-charge protocol descriptors. It trains capacity-leakage-safe SoH XGBoost, cell-grouped early-life/RUL point heads, and right-censor-aware XGBoost AFT models. GPU tree fits use CUDA ordinal `cuda:0` (the RTX 5060 in this environment). Metrics and OOF predictions are saved under `results/metrics/physics_protocol_hybrid/` and `results/predictions/`; final models are under `models/matr/physics_protocol_hybrid/`. The report is `results/reports/matr_physics_protocol_hybrid_report.md`.
 
-In the completed run, the AFT model's OOF C-index was 0.8737–0.9572 across landmarks, while its early-landmark median cycle estimates had large errors. At the 100-cycle RUL landmark, the physics/protocol Ridge head improved OOF MAE from 36.73 to 32.23 cycles and RMSE from 63.34 to 51.60 on the same 43 EOL cells, compared with the stored CatBoost baseline. The hybrid did not beat the stored SoH or early-life total-lifetime baselines. Every observed EOL is in the June 2017 batch; cross-batch validation is still required before treating the gain or ranking result as transferable.
+The original hybrid run reported a 100-cycle MAE of 32.23, but it used a different fold assignment from the later canonical benchmark. It is retained as historical, unmatched evidence and must not be used for the current improvement claim. The matched-fold rerun reports Ridge MAE 32.88 versus the best matched tabular baseline (RandomForest) at 38.89; paired cell-bootstrap uncertainty crosses zero. See the canonical OOF report below. Every observed EOL is in the June 2017 batch; cross-batch validation is not available.
 
 ## CPDT-RUL degradation trajectory experiment
 
@@ -151,15 +151,20 @@ Run the React dashboard in a second terminal from `dashboard/` using `npm run de
 
 ## OJAS RUL research validation
 
-The continuation audit, matched-cell OOF benchmark register, scikit-survival metric cross-check, repeated-seed stage ablation, synthetic OOD stress tests, architecture, and deployment limitations are documented in [`docs/OJAS_IMPLEMENTATION_AUDIT.md`](docs/OJAS_IMPLEMENTATION_AUDIT.md), [`docs/OJAS_MODEL_BENCHMARK.md`](docs/OJAS_MODEL_BENCHMARK.md), [`docs/OJAS_ARCHITECTURE.md`](docs/OJAS_ARCHITECTURE.md), [`docs/OJAS_DEPLOYMENT.md`](docs/OJAS_DEPLOYMENT.md), and [`docs/OJAS_FINAL_VALIDATION.md`](docs/OJAS_FINAL_VALIDATION.md).
+The final research report, matched-cell OOF benchmark, CPDT diagnostics, survival validation, uncertainty limits, SensorTrust/OOD validation, and research limitations are documented in [`docs/OJAS_FINAL_RESEARCH_REPORT.md`](docs/OJAS_FINAL_RESEARCH_REPORT.md), [`docs/OJAS_MODEL_BENCHMARK.md`](docs/OJAS_MODEL_BENCHMARK.md), [`docs/OJAS_CPDT_RUL_VALIDATION.md`](docs/OJAS_CPDT_RUL_VALIDATION.md), [`docs/OJAS_SURVIVAL_EVALUATION.md`](docs/OJAS_SURVIVAL_EVALUATION.md), [`docs/OJAS_UNCERTAINTY_CALIBRATION.md`](docs/OJAS_UNCERTAINTY_CALIBRATION.md), [`docs/OJAS_OOD_SENSORTRUST_VALIDATION.md`](docs/OJAS_OOD_SENSORTRUST_VALIDATION.md), [`docs/OJAS_RESEARCH_LIMITATIONS.md`](docs/OJAS_RESEARCH_LIMITATIONS.md), and the architecture/deployment references below.
 
 The new matched baseline register can be reproduced with:
 
 ```powershell
 .\.venv\Scripts\python.exe scripts\build_ojas_benchmark_registry.py
+.\.venv\Scripts\python.exe scripts\build_ojas_final_benchmark.py
 .\.venv\Scripts\python.exe scripts\validate_survival_metrics_sksurv.py
 .\.venv\Scripts\python.exe scripts\evaluate_ojas_ood_stress.py
 .\.venv\Scripts\python.exe scripts\revalidate_ojas_stage_ablation.py
 ```
 
 All commands write versioned outputs and refuse to overwrite a populated output directory. Survival metrics are independently checked with `scikit-survival==0.28.0`.
+
+The canonical benchmark builder only re-aggregates saved out-of-fold predictions; it does not train models. Its immutable outputs are written to `results/metrics/ojas_benchmark/final_v1/`. If that version already exists, pass `--output-dir results/metrics/ojas_benchmark/final_v2` (or another new path). For API/frontend startup and test commands, see [`docs/OJAS_DEPLOYMENT.md`](docs/OJAS_DEPLOYMENT.md).
+
+For a non-specialist overview, verified novelty claims, full validation matrix, exact website walkthrough and evaluator preparation, see [`docs/OJAS_EXECUTIVE_SUMMARY.md`](docs/OJAS_EXECUTIVE_SUMMARY.md), [`docs/OJAS_RESEARCH_AND_NOVELTY.md`](docs/OJAS_RESEARCH_AND_NOVELTY.md), [`docs/OJAS_COMPLETE_VALIDATION_REPORT.md`](docs/OJAS_COMPLETE_VALIDATION_REPORT.md), [`docs/OJAS_PITCH_AND_DEMO_SCRIPT.md`](docs/OJAS_PITCH_AND_DEMO_SCRIPT.md), and [`docs/OJAS_EVALUATOR_QA.md`](docs/OJAS_EVALUATOR_QA.md).
