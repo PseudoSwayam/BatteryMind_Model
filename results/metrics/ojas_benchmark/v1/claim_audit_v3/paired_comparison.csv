@@ -1,0 +1,8 @@
+evaluation,model,n_event_cells,mae,rmse,r2,fold_manifest_id
+"MATR canonical-124, same 5-fold cell manifest, event-only point RUL",PhysicsProtocol_Ridge_PointHead_matched_v1,43,32.878816506332385,51.70702481040492,0.5360199051468401,d7d12c4a2cb60356
+"MATR canonical-124, same 5-fold cell manifest, event-only point RUL",PhysicsProtocol_Catboost_PointHead_matched_v1,43,42.4532199747892,73.60432211789534,0.059828926517841774,d7d12c4a2cb60356
+"MATR canonical-124, same 5-fold cell manifest, event-only point RUL",CatBoost,43,40.798366465193055,70.76918972655842,0.1308620831974312,d7d12c4a2cb60356
+"MATR canonical-124, same 5-fold cell manifest, event-only point RUL",ExtraTrees,43,39.19224806201553,64.21330095735011,0.2844331016194416,d7d12c4a2cb60356
+"MATR canonical-124, same 5-fold cell manifest, event-only point RUL",RandomForest,43,38.885031715270145,69.47883932455706,0.16226750845943538,d7d12c4a2cb60356
+"MATR canonical-124, same 5-fold cell manifest, event-only point RUL",Ridge,43,50.91478471996156,75.76648987106296,0.0037815384631387783,d7d12c4a2cb60356
+"MATR canonical-124, same 5-fold cell manifest, event-only point RUL",XGBoost,43,43.61569781636083,71.64771802024894,0.10914919705066639,d7d12c4a2cb60356

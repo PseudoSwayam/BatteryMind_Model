@@ -1,0 +1,13 @@
+feature,shap_value,prediction,target
+cycle_index,1.6953304,96.24887084960938,SoH
+discharge_voltage_mean,-1.4030652,96.24887084960938,SoH
+charge_duration_time_units,0.63032824,96.24887084960938,SoH
+charge_time_source_units,0.5701949,96.24887084960938,SoH
+discharge_temperature_min,-0.488636,96.24887084960938,SoH
+discharge_voltage_std,0.42904267,96.24887084960938,SoH
+discharge_current_mean,0.34744698,96.24887084960938,SoH
+internal_resistance,0.33597884,96.24887084960938,SoH
+discharge_temperature_mean,0.22664386,96.24887084960938,SoH
+discharge_voltage_max_v,-0.2255036,96.24887084960938,SoH
+discharge_current_std,0.13862544,96.24887084960938,SoH
+discharge_current_max,0.11446572,96.24887084960938,SoH

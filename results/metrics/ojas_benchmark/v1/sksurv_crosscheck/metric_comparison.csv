@@ -1,0 +1,451 @@
+model,seed,fold,landmark,horizon,metric,local,scikit_survival,absolute_difference,support_n,note
+multiview_reference,123,1,50,,Uno C-index,0.8999052196318773,0.8999052196318772,1.1102230246251565e-16,161,untruncated IPCW; 
+multiview_reference,123,1,50,,Integrated Brier,0.024613590543400895,,,25,"common supported horizons, training-fold censor KM"
+multiview_reference,123,1,100,,Uno C-index,0.8706381540715497,0.8706381540715497,0.0,161,untruncated IPCW; 
+multiview_reference,123,1,100,,Integrated Brier,0.026457886057885786,,,25,"common supported horizons, training-fold censor KM"
+multiview_reference,123,1,150,,Uno C-index,0.8881983934077462,0.8881983934077462,0.0,161,untruncated IPCW; 
+multiview_reference,123,1,150,,Integrated Brier,0.03417179614215591,,,25,"common supported horizons, training-fold censor KM"
+multiview_reference,123,1,200,,Uno C-index,0.8940518065198118,0.8940518065198116,1.1102230246251565e-16,161,untruncated IPCW; 
+multiview_reference,123,1,200,,Integrated Brier,0.062133258674137264,,,25,"common supported horizons, training-fold censor KM"
+multiview_reference,123,1,400,,Uno C-index,0.9531726951034759,0.9531726951034758,1.1102230246251565e-16,161,untruncated IPCW; 
+multiview_reference,123,1,400,,Integrated Brier,0.05604736732587611,,,25,"common supported horizons, training-fold censor KM"
+multiview_reference,123,2,50,,Uno C-index,0.7881171884192916,0.7881171884192917,1.1102230246251565e-16,179,untruncated IPCW; 
+multiview_reference,123,2,50,,Integrated Brier,0.0772666439716081,,,25,"common supported horizons, training-fold censor KM"
+multiview_reference,123,2,100,,Uno C-index,0.8271168968039987,0.8271168968039987,0.0,179,untruncated IPCW; 
+multiview_reference,123,2,100,,Integrated Brier,0.04627407516446387,,,25,"common supported horizons, training-fold censor KM"
+multiview_reference,123,2,150,,Uno C-index,0.8605452182766048,0.8605452182766048,0.0,179,untruncated IPCW; 
+multiview_reference,123,2,150,,Integrated Brier,0.0608776371220063,,,25,"common supported horizons, training-fold censor KM"
+multiview_reference,123,2,200,,Uno C-index,0.8605452182766048,0.8605452182766048,0.0,179,untruncated IPCW; 
+multiview_reference,123,2,200,,Integrated Brier,0.07551614702176772,,,25,"common supported horizons, training-fold censor KM"
+multiview_reference,123,2,400,,Uno C-index,0.9549805996680978,0.9549805996680978,0.0,155,untruncated IPCW; 
+multiview_reference,123,2,400,,Integrated Brier,0.030891718826363785,,,24,"common supported horizons, training-fold censor KM"
+multiview_reference,123,3,50,,Uno C-index,0.8666666666666667,0.8666666666666667,0.0,180,untruncated IPCW; 
+multiview_reference,123,3,50,,Integrated Brier,0.025308830889239863,,,25,"common supported horizons, training-fold censor KM"
+multiview_reference,123,3,100,,Uno C-index,0.8444444444444444,0.8444444444444444,0.0,180,untruncated IPCW; 
+multiview_reference,123,3,100,,Integrated Brier,0.02011425553784177,,,25,"common supported horizons, training-fold censor KM"
+multiview_reference,123,3,150,,Uno C-index,0.8944444444444445,0.8944444444444445,0.0,180,untruncated IPCW; 
+multiview_reference,123,3,150,,Integrated Brier,0.012113118428890192,,,25,"common supported horizons, training-fold censor KM"
+multiview_reference,123,3,200,,Uno C-index,0.9222222222222223,0.9222222222222223,0.0,180,untruncated IPCW; 
+multiview_reference,123,3,200,,Integrated Brier,0.044397313978880276,,,25,"common supported horizons, training-fold censor KM"
+multiview_reference,123,3,400,,Uno C-index,0.967948717948718,0.967948717948718,0.0,156,untruncated IPCW; 
+multiview_reference,123,3,400,,Integrated Brier,0.021173850974050116,,,24,"common supported horizons, training-fold censor KM"
+multiview_reference,123,4,50,,Uno C-index,0.9111111111111111,0.9111111111111111,0.0,180,untruncated IPCW; 
+multiview_reference,123,4,50,,Integrated Brier,0.054523783464222146,,,25,"common supported horizons, training-fold censor KM"
+multiview_reference,123,4,100,,Uno C-index,0.9333333333333333,0.9333333333333333,0.0,180,untruncated IPCW; 
+multiview_reference,123,4,100,,Integrated Brier,0.016194587577374124,,,25,"common supported horizons, training-fold censor KM"
+multiview_reference,123,4,150,,Uno C-index,0.9423076923076923,0.9423076923076923,0.0,156,untruncated IPCW; 
+multiview_reference,123,4,150,,Integrated Brier,0.029432912365575048,,,24,"common supported horizons, training-fold censor KM"
+multiview_reference,123,4,200,,Uno C-index,0.9487179487179487,0.9487179487179487,0.0,156,untruncated IPCW; 
+multiview_reference,123,4,200,,Integrated Brier,0.04640424549874011,,,24,"common supported horizons, training-fold censor KM"
+multiview_reference,123,4,400,,Uno C-index,0.9294871794871795,0.9294871794871795,0.0,156,untruncated IPCW; 
+multiview_reference,123,4,400,,Integrated Brier,0.041092996852911054,,,24,"common supported horizons, training-fold censor KM"
+multiview_reference,123,5,50,,Uno C-index,0.9294871794871795,0.9294871794871795,0.0,156,untruncated IPCW; 
+multiview_reference,123,5,50,,Integrated Brier,0.014427817561614958,,,24,"common supported horizons, training-fold censor KM"
+multiview_reference,123,5,100,,Uno C-index,0.9423076923076923,0.9423076923076923,0.0,156,untruncated IPCW; 
+multiview_reference,123,5,100,,Integrated Brier,0.017703219772294373,,,24,"common supported horizons, training-fold censor KM"
+multiview_reference,123,5,150,,Uno C-index,0.9551282051282052,0.9551282051282052,0.0,156,untruncated IPCW; 
+multiview_reference,123,5,150,,Integrated Brier,0.01642648184343497,,,24,"common supported horizons, training-fold censor KM"
+multiview_reference,123,5,200,,Uno C-index,0.9487179487179487,0.9487179487179487,0.0,156,untruncated IPCW; 
+multiview_reference,123,5,200,,Integrated Brier,0.010100341622935103,,,24,"common supported horizons, training-fold censor KM"
+multiview_reference,123,5,400,,Uno C-index,0.9807692307692307,0.9807692307692307,0.0,156,untruncated IPCW; 
+multiview_reference,123,5,400,,Integrated Brier,0.01209364948414225,,,24,"common supported horizons, training-fold censor KM"
+multiview_reference,42,1,50,,Uno C-index,0.7652767180543704,0.7652767180543703,1.1102230246251565e-16,161,untruncated IPCW; 
+multiview_reference,42,1,50,,Integrated Brier,0.02523069862953529,,,25,"common supported horizons, training-fold censor KM"
+multiview_reference,42,1,100,,Uno C-index,0.7769835442785014,0.7769835442785012,1.1102230246251565e-16,161,untruncated IPCW; 
+multiview_reference,42,1,100,,Integrated Brier,0.03659683298943334,,,25,"common supported horizons, training-fold censor KM"
+multiview_reference,42,1,150,,Uno C-index,0.8355176753991566,0.8355176753991564,1.1102230246251565e-16,161,untruncated IPCW; 
+multiview_reference,42,1,150,,Integrated Brier,0.0470689618922893,,,25,"common supported horizons, training-fold censor KM"
+multiview_reference,42,1,200,,Uno C-index,0.8881983934077462,0.8881983934077462,0.0,161,untruncated IPCW; 
+multiview_reference,42,1,200,,Integrated Brier,0.07007773399456012,,,25,"common supported horizons, training-fold censor KM"
+multiview_reference,42,1,400,,Uno C-index,0.9590261082155414,0.9590261082155414,0.0,161,untruncated IPCW; 
+multiview_reference,42,1,400,,Integrated Brier,0.04778310380889988,,,25,"common supported horizons, training-fold censor KM"
+multiview_reference,42,2,50,,Uno C-index,0.8382596706282007,0.8382596706282007,0.0,179,untruncated IPCW; 
+multiview_reference,42,2,50,,Integrated Brier,0.09591637191032353,,,25,"common supported horizons, training-fold censor KM"
+multiview_reference,42,2,100,,Uno C-index,0.8494024444524028,0.8494024444524028,0.0,179,untruncated IPCW; 
+multiview_reference,42,2,100,,Integrated Brier,0.0696030559415859,,,25,"common supported horizons, training-fold censor KM"
+multiview_reference,42,2,150,,Uno C-index,0.8884021528371099,0.8884021528371099,0.0,179,untruncated IPCW; 
+multiview_reference,42,2,150,,Integrated Brier,0.07683031638666876,,,25,"common supported horizons, training-fold censor KM"
+multiview_reference,42,2,200,,Uno C-index,0.8494024444524028,0.8494024444524028,0.0,179,untruncated IPCW; 
+multiview_reference,42,2,200,,Integrated Brier,0.08652591574637934,,,25,"common supported horizons, training-fold censor KM"
+multiview_reference,42,2,400,,Uno C-index,0.909764833724096,0.909764833724096,0.0,155,untruncated IPCW; 
+multiview_reference,42,2,400,,Integrated Brier,0.043087259306244914,,,24,"common supported horizons, training-fold censor KM"
+multiview_reference,42,3,50,,Uno C-index,0.9111111111111111,0.9111111111111111,0.0,180,untruncated IPCW; 
+multiview_reference,42,3,50,,Integrated Brier,0.034759344794665005,,,25,"common supported horizons, training-fold censor KM"
+multiview_reference,42,3,100,,Uno C-index,0.8944444444444445,0.8944444444444445,0.0,180,untruncated IPCW; 
+multiview_reference,42,3,100,,Integrated Brier,0.015374095760632029,,,25,"common supported horizons, training-fold censor KM"
+multiview_reference,42,3,150,,Uno C-index,0.9111111111111111,0.9111111111111111,0.0,180,untruncated IPCW; 
+multiview_reference,42,3,150,,Integrated Brier,0.028883962617763076,,,25,"common supported horizons, training-fold censor KM"
+multiview_reference,42,3,200,,Uno C-index,0.9333333333333333,0.9333333333333333,0.0,180,untruncated IPCW; 
+multiview_reference,42,3,200,,Integrated Brier,0.041867311677632024,,,25,"common supported horizons, training-fold censor KM"
+multiview_reference,42,3,400,,Uno C-index,0.9423076923076923,0.9423076923076923,0.0,156,untruncated IPCW; 
+multiview_reference,42,3,400,,Integrated Brier,0.023662995776437996,,,24,"common supported horizons, training-fold censor KM"
+multiview_reference,42,4,50,,Uno C-index,0.9444444444444444,0.9444444444444444,0.0,180,untruncated IPCW; 
+multiview_reference,42,4,50,,Integrated Brier,0.044084945796788164,,,25,"common supported horizons, training-fold censor KM"
+multiview_reference,42,4,100,,Uno C-index,0.9611111111111111,0.9611111111111111,0.0,180,untruncated IPCW; 
+multiview_reference,42,4,100,,Integrated Brier,0.01515387536961554,,,25,"common supported horizons, training-fold censor KM"
+multiview_reference,42,4,150,,Uno C-index,0.9294871794871795,0.9294871794871795,0.0,156,untruncated IPCW; 
+multiview_reference,42,4,150,,Integrated Brier,0.030388581327691257,,,24,"common supported horizons, training-fold censor KM"
+multiview_reference,42,4,200,,Uno C-index,0.9423076923076923,0.9423076923076923,0.0,156,untruncated IPCW; 
+multiview_reference,42,4,200,,Integrated Brier,0.05053365495805287,,,24,"common supported horizons, training-fold censor KM"
+multiview_reference,42,4,400,,Uno C-index,0.9487179487179487,0.9487179487179487,0.0,156,untruncated IPCW; 
+multiview_reference,42,4,400,,Integrated Brier,0.034091099065361716,,,24,"common supported horizons, training-fold censor KM"
+multiview_reference,42,5,50,,Uno C-index,0.9166666666666666,0.9166666666666666,0.0,156,untruncated IPCW; 
+multiview_reference,42,5,50,,Integrated Brier,0.02821244828875915,,,24,"common supported horizons, training-fold censor KM"
+multiview_reference,42,5,100,,Uno C-index,0.9230769230769231,0.9230769230769231,0.0,156,untruncated IPCW; 
+multiview_reference,42,5,100,,Integrated Brier,0.0255190266785663,,,24,"common supported horizons, training-fold censor KM"
+multiview_reference,42,5,150,,Uno C-index,0.9358974358974359,0.9358974358974359,0.0,156,untruncated IPCW; 
+multiview_reference,42,5,150,,Integrated Brier,0.028258046380953732,,,24,"common supported horizons, training-fold censor KM"
+multiview_reference,42,5,200,,Uno C-index,0.9551282051282052,0.9551282051282052,0.0,156,untruncated IPCW; 
+multiview_reference,42,5,200,,Integrated Brier,0.005751886006479438,,,24,"common supported horizons, training-fold censor KM"
+multiview_reference,42,5,400,,Uno C-index,0.9487179487179487,0.9487179487179487,0.0,156,untruncated IPCW; 
+multiview_reference,42,5,400,,Integrated Brier,0.01603285910815187,,,24,"common supported horizons, training-fold censor KM"
+multiview_reference,777,1,50,,Uno C-index,0.8647847409594841,0.8647847409594841,0.0,161,untruncated IPCW; 
+multiview_reference,777,1,50,,Integrated Brier,0.02225891885221041,,,25,"common supported horizons, training-fold censor KM"
+multiview_reference,777,1,100,,Uno C-index,0.8770783246466242,0.877078324646624,1.1102230246251565e-16,161,untruncated IPCW; 
+multiview_reference,777,1,100,,Integrated Brier,0.02053223168609706,,,25,"common supported horizons, training-fold censor KM"
+multiview_reference,777,1,150,,Uno C-index,0.8829317377586896,0.8829317377586896,0.0,161,untruncated IPCW; 
+multiview_reference,777,1,150,,Integrated Brier,0.03842386013344309,,,25,"common supported horizons, training-fold censor KM"
+multiview_reference,777,1,200,,Uno C-index,0.9063453902069517,0.9063453902069517,0.0,161,untruncated IPCW; 
+multiview_reference,777,1,200,,Integrated Brier,0.04784977884473301,,,25,"common supported horizons, training-fold censor KM"
+multiview_reference,777,1,400,,Uno C-index,0.9648795213276069,0.9648795213276069,0.0,161,untruncated IPCW; 
+multiview_reference,777,1,400,,Integrated Brier,0.05261461668402614,,,25,"common supported horizons, training-fold censor KM"
+multiview_reference,777,2,50,,Uno C-index,0.8271168968039987,0.8271168968039987,0.0,179,untruncated IPCW; 
+multiview_reference,777,2,50,,Integrated Brier,0.06547010986939679,,,25,"common supported horizons, training-fold censor KM"
+multiview_reference,777,2,100,,Uno C-index,0.8271168968039987,0.8271168968039987,0.0,179,untruncated IPCW; 
+multiview_reference,777,2,100,,Integrated Brier,0.08581609955987624,,,25,"common supported horizons, training-fold censor KM"
+multiview_reference,777,2,150,,Uno C-index,0.8605452182766048,0.8605452182766048,0.0,179,untruncated IPCW; 
+multiview_reference,777,2,150,,Integrated Brier,0.08632037291756763,,,25,"common supported horizons, training-fold censor KM"
+multiview_reference,777,2,200,,Uno C-index,0.8494024444524028,0.8494024444524028,0.0,179,untruncated IPCW; 
+multiview_reference,777,2,200,,Integrated Brier,0.13015970415245762,,,25,"common supported horizons, training-fold censor KM"
+multiview_reference,777,2,400,,Uno C-index,0.896902147914981,0.8969021479149811,1.1102230246251565e-16,155,untruncated IPCW; 
+multiview_reference,777,2,400,,Integrated Brier,0.045337137454337456,,,24,"common supported horizons, training-fold censor KM"
+multiview_reference,777,3,50,,Uno C-index,0.8388888888888889,0.8388888888888889,0.0,180,untruncated IPCW; 
+multiview_reference,777,3,50,,Integrated Brier,0.04187521484274304,,,25,"common supported horizons, training-fold censor KM"
+multiview_reference,777,3,100,,Uno C-index,0.8777777777777778,0.8777777777777778,0.0,180,untruncated IPCW; 
+multiview_reference,777,3,100,,Integrated Brier,0.027323455396600846,,,25,"common supported horizons, training-fold censor KM"
+multiview_reference,777,3,150,,Uno C-index,0.8666666666666667,0.8666666666666667,0.0,180,untruncated IPCW; 
+multiview_reference,777,3,150,,Integrated Brier,0.01604655344974947,,,25,"common supported horizons, training-fold censor KM"
+multiview_reference,777,3,200,,Uno C-index,0.8833333333333333,0.8833333333333333,0.0,180,untruncated IPCW; 
+multiview_reference,777,3,200,,Integrated Brier,0.06481537503211915,,,25,"common supported horizons, training-fold censor KM"
+multiview_reference,777,3,400,,Uno C-index,0.9551282051282052,0.9551282051282052,0.0,156,untruncated IPCW; 
+multiview_reference,777,3,400,,Integrated Brier,0.03449167489069286,,,24,"common supported horizons, training-fold censor KM"
+multiview_reference,777,4,50,,Uno C-index,0.9222222222222223,0.9222222222222223,0.0,180,untruncated IPCW; 
+multiview_reference,777,4,50,,Integrated Brier,0.03696432462748675,,,25,"common supported horizons, training-fold censor KM"
+multiview_reference,777,4,100,,Uno C-index,0.9333333333333333,0.9333333333333333,0.0,180,untruncated IPCW; 
+multiview_reference,777,4,100,,Integrated Brier,0.030924604185429416,,,25,"common supported horizons, training-fold censor KM"
+multiview_reference,777,4,150,,Uno C-index,0.9294871794871795,0.9294871794871795,0.0,156,untruncated IPCW; 
+multiview_reference,777,4,150,,Integrated Brier,0.022872746743497856,,,24,"common supported horizons, training-fold censor KM"
+multiview_reference,777,4,200,,Uno C-index,0.9294871794871795,0.9294871794871795,0.0,156,untruncated IPCW; 
+multiview_reference,777,4,200,,Integrated Brier,0.05521679722906146,,,24,"common supported horizons, training-fold censor KM"
+multiview_reference,777,4,400,,Uno C-index,0.9294871794871795,0.9294871794871795,0.0,156,untruncated IPCW; 
+multiview_reference,777,4,400,,Integrated Brier,0.04367864998072236,,,24,"common supported horizons, training-fold censor KM"
+multiview_reference,777,5,50,,Uno C-index,0.9423076923076923,0.9423076923076923,0.0,156,untruncated IPCW; 
+multiview_reference,777,5,50,,Integrated Brier,0.008343219725048848,,,24,"common supported horizons, training-fold censor KM"
+multiview_reference,777,5,100,,Uno C-index,0.9551282051282052,0.9551282051282052,0.0,156,untruncated IPCW; 
+multiview_reference,777,5,100,,Integrated Brier,0.005125251241534522,,,24,"common supported horizons, training-fold censor KM"
+multiview_reference,777,5,150,,Uno C-index,0.9487179487179487,0.9487179487179487,0.0,156,untruncated IPCW; 
+multiview_reference,777,5,150,,Integrated Brier,0.024988964384598147,,,24,"common supported horizons, training-fold censor KM"
+multiview_reference,777,5,200,,Uno C-index,0.9487179487179487,0.9487179487179487,0.0,156,untruncated IPCW; 
+multiview_reference,777,5,200,,Integrated Brier,0.02079056660866869,,,24,"common supported horizons, training-fold censor KM"
+multiview_reference,777,5,400,,Uno C-index,0.9615384615384616,0.9615384615384616,0.0,156,untruncated IPCW; 
+multiview_reference,777,5,400,,Integrated Brier,0.0161772756651105,,,24,"common supported horizons, training-fold censor KM"
+power_law__gaussian,42,1,50,,Uno C-index,0.8764915671836152,0.8764915671836151,1.1102230246251565e-16,161,untruncated IPCW; 
+power_law__gaussian,42,1,50,,Integrated Brier,0.03562969411644401,,,25,"common supported horizons, training-fold censor KM"
+power_law__gaussian,42,1,100,,Uno C-index,0.9180522164310827,0.9180522164310827,0.0,161,untruncated IPCW; 
+power_law__gaussian,42,1,100,,Integrated Brier,0.04242340145308447,,,25,"common supported horizons, training-fold censor KM"
+power_law__gaussian,42,1,150,,Uno C-index,0.9063453902069517,0.9063453902069517,0.0,161,untruncated IPCW; 
+power_law__gaussian,42,1,150,,Integrated Brier,0.04503939445822486,,,25,"common supported horizons, training-fold censor KM"
+power_law__gaussian,42,1,200,,Uno C-index,0.8497179965479752,0.8497179965479752,0.0,161,untruncated IPCW; 
+power_law__gaussian,42,1,200,,Integrated Brier,0.07462932972378601,,,25,"common supported horizons, training-fold censor KM"
+power_law__gaussian,42,1,400,,Uno C-index,0.988293173775869,0.988293173775869,0.0,161,untruncated IPCW; 
+power_law__gaussian,42,1,400,,Integrated Brier,0.02679189629766868,,,25,"common supported horizons, training-fold censor KM"
+power_law__gaussian,42,2,50,,Uno C-index,0.8104027360676956,0.8104027360676956,0.0,179,untruncated IPCW; 
+power_law__gaussian,42,2,50,,Integrated Brier,0.07949915641779932,,,25,"common supported horizons, training-fold censor KM"
+power_law__gaussian,42,2,100,,Uno C-index,0.8774294879337777,0.8774294879337777,0.0,179,untruncated IPCW; 
+power_law__gaussian,42,2,100,,Integrated Brier,0.03247825767653608,,,25,"common supported horizons, training-fold censor KM"
+power_law__gaussian,42,2,150,,Uno C-index,0.8997150355821818,0.8997150355821818,0.0,179,untruncated IPCW; 
+power_law__gaussian,42,2,150,,Integrated Brier,0.05698986294247215,,,25,"common supported horizons, training-fold censor KM"
+power_law__gaussian,42,2,200,,Uno C-index,0.8438310575403017,0.8438310575403017,0.0,179,untruncated IPCW; 
+power_law__gaussian,42,2,200,,Integrated Brier,0.09161086070061245,,,25,"common supported horizons, training-fold censor KM"
+power_law__gaussian,42,2,400,,Uno C-index,0.9740782627696706,0.9740782627696706,0.0,155,untruncated IPCW; 
+power_law__gaussian,42,2,400,,Integrated Brier,0.020250128874523786,,,24,"common supported horizons, training-fold censor KM"
+power_law__gaussian,42,3,50,,Uno C-index,0.8611111111111112,0.8611111111111112,0.0,180,untruncated IPCW; 
+power_law__gaussian,42,3,50,,Integrated Brier,0.048133920595235774,,,25,"common supported horizons, training-fold censor KM"
+power_law__gaussian,42,3,100,,Uno C-index,0.85,0.85,0.0,180,untruncated IPCW; 
+power_law__gaussian,42,3,100,,Integrated Brier,0.021607115052359106,,,25,"common supported horizons, training-fold censor KM"
+power_law__gaussian,42,3,150,,Uno C-index,0.9,0.9,0.0,180,untruncated IPCW; 
+power_law__gaussian,42,3,150,,Integrated Brier,0.022948424123796107,,,25,"common supported horizons, training-fold censor KM"
+power_law__gaussian,42,3,200,,Uno C-index,0.8833333333333333,0.8833333333333333,0.0,180,untruncated IPCW; 
+power_law__gaussian,42,3,200,,Integrated Brier,0.043429059188673555,,,25,"common supported horizons, training-fold censor KM"
+power_law__gaussian,42,3,400,,Uno C-index,0.967948717948718,0.967948717948718,0.0,156,untruncated IPCW; 
+power_law__gaussian,42,3,400,,Integrated Brier,0.030851072236662332,,,24,"common supported horizons, training-fold censor KM"
+power_law__gaussian,42,4,50,,Uno C-index,0.9055555555555556,0.9055555555555556,0.0,180,untruncated IPCW; 
+power_law__gaussian,42,4,50,,Integrated Brier,0.032679138606359404,,,25,"common supported horizons, training-fold censor KM"
+power_law__gaussian,42,4,100,,Uno C-index,0.8833333333333333,0.8833333333333333,0.0,180,untruncated IPCW; 
+power_law__gaussian,42,4,100,,Integrated Brier,0.028956724151478413,,,25,"common supported horizons, training-fold censor KM"
+power_law__gaussian,42,4,150,,Uno C-index,0.9166666666666666,0.9166666666666666,0.0,156,untruncated IPCW; 
+power_law__gaussian,42,4,150,,Integrated Brier,0.04360094421813249,,,24,"common supported horizons, training-fold censor KM"
+power_law__gaussian,42,4,200,,Uno C-index,0.9551282051282052,0.9551282051282052,0.0,156,untruncated IPCW; 
+power_law__gaussian,42,4,200,,Integrated Brier,0.04354600743634209,,,24,"common supported horizons, training-fold censor KM"
+power_law__gaussian,42,4,400,,Uno C-index,0.9743589743589743,0.9743589743589743,0.0,156,untruncated IPCW; 
+power_law__gaussian,42,4,400,,Integrated Brier,0.005330998320187986,,,24,"common supported horizons, training-fold censor KM"
+power_law__gaussian,42,5,50,,Uno C-index,0.8910256410256411,0.8910256410256411,0.0,156,untruncated IPCW; 
+power_law__gaussian,42,5,50,,Integrated Brier,0.038456925445308654,,,24,"common supported horizons, training-fold censor KM"
+power_law__gaussian,42,5,100,,Uno C-index,0.9230769230769231,0.9230769230769231,0.0,156,untruncated IPCW; 
+power_law__gaussian,42,5,100,,Integrated Brier,0.032717608837517086,,,24,"common supported horizons, training-fold censor KM"
+power_law__gaussian,42,5,150,,Uno C-index,0.8589743589743589,0.8589743589743589,0.0,156,untruncated IPCW; 
+power_law__gaussian,42,5,150,,Integrated Brier,0.05410448792436421,,,24,"common supported horizons, training-fold censor KM"
+power_law__gaussian,42,5,200,,Uno C-index,0.8782051282051282,0.8782051282051282,0.0,156,untruncated IPCW; 
+power_law__gaussian,42,5,200,,Integrated Brier,0.038355513822324924,,,24,"common supported horizons, training-fold censor KM"
+power_law__gaussian,42,5,400,,Uno C-index,0.967948717948718,0.967948717948718,0.0,156,untruncated IPCW; 
+power_law__gaussian,42,5,400,,Integrated Brier,0.010794463442143217,,,24,"common supported horizons, training-fold censor KM"
+power_law__heteroscedastic_gaussian,42,1,50,,Uno C-index,0.8374244128608352,0.8374244128608352,0.0,161,untruncated IPCW; 
+power_law__heteroscedastic_gaussian,42,1,50,,Integrated Brier,0.034789390164530205,,,25,"common supported horizons, training-fold censor KM"
+power_law__heteroscedastic_gaussian,42,1,100,,Uno C-index,0.8672782358841717,0.8672782358841717,0.0,161,untruncated IPCW; 
+power_law__heteroscedastic_gaussian,42,1,100,,Integrated Brier,0.05343308129332622,,,25,"common supported horizons, training-fold censor KM"
+power_law__heteroscedastic_gaussian,42,1,150,,Uno C-index,0.9121988033190173,0.9121988033190171,1.1102230246251565e-16,161,untruncated IPCW; 
+power_law__heteroscedastic_gaussian,42,1,150,,Integrated Brier,0.04704899738116562,,,25,"common supported horizons, training-fold censor KM"
+power_law__heteroscedastic_gaussian,42,1,200,,Uno C-index,0.8380111703238442,0.8380111703238441,1.1102230246251565e-16,161,untruncated IPCW; 
+power_law__heteroscedastic_gaussian,42,1,200,,Integrated Brier,0.08473171568117124,,,25,"common supported horizons, training-fold censor KM"
+power_law__heteroscedastic_gaussian,42,1,400,,Uno C-index,0.9765863475517379,0.9765863475517379,0.0,161,untruncated IPCW; 
+power_law__heteroscedastic_gaussian,42,1,400,,Integrated Brier,0.05880406521222441,,,25,"common supported horizons, training-fold censor KM"
+power_law__heteroscedastic_gaussian,42,2,50,,Uno C-index,0.8271168968039987,0.8271168968039987,0.0,179,untruncated IPCW; 
+power_law__heteroscedastic_gaussian,42,2,50,,Integrated Brier,0.0774563768772399,,,25,"common supported horizons, training-fold censor KM"
+power_law__heteroscedastic_gaussian,42,2,100,,Uno C-index,0.8440011664611716,0.8440011664611717,1.1102230246251565e-16,179,untruncated IPCW; 
+power_law__heteroscedastic_gaussian,42,2,100,,Integrated Brier,0.031126282938402184,,,25,"common supported horizons, training-fold censor KM"
+power_law__heteroscedastic_gaussian,42,2,150,,Uno C-index,0.8997150355821818,0.8997150355821818,0.0,179,untruncated IPCW; 
+power_law__heteroscedastic_gaussian,42,2,150,,Integrated Brier,0.05376393559609727,,,25,"common supported horizons, training-fold censor KM"
+power_law__heteroscedastic_gaussian,42,2,200,,Uno C-index,0.8716879921008068,0.8716879921008068,0.0,179,untruncated IPCW; 
+power_law__heteroscedastic_gaussian,42,2,200,,Integrated Brier,0.10647251071702234,,,25,"common supported horizons, training-fold censor KM"
+power_law__heteroscedastic_gaussian,42,2,400,,Uno C-index,0.9676469198651131,0.9676469198651131,0.0,155,untruncated IPCW; 
+power_law__heteroscedastic_gaussian,42,2,400,,Integrated Brier,0.029182729665202255,,,24,"common supported horizons, training-fold censor KM"
+power_law__heteroscedastic_gaussian,42,3,50,,Uno C-index,0.8222222222222222,0.8222222222222222,0.0,180,untruncated IPCW; 
+power_law__heteroscedastic_gaussian,42,3,50,,Integrated Brier,0.056938065996108365,,,25,"common supported horizons, training-fold censor KM"
+power_law__heteroscedastic_gaussian,42,3,100,,Uno C-index,0.9333333333333333,0.9333333333333333,0.0,180,untruncated IPCW; 
+power_law__heteroscedastic_gaussian,42,3,100,,Integrated Brier,0.03703443221795945,,,25,"common supported horizons, training-fold censor KM"
+power_law__heteroscedastic_gaussian,42,3,150,,Uno C-index,0.85,0.85,0.0,180,untruncated IPCW; 
+power_law__heteroscedastic_gaussian,42,3,150,,Integrated Brier,0.05823431802200706,,,25,"common supported horizons, training-fold censor KM"
+power_law__heteroscedastic_gaussian,42,3,200,,Uno C-index,0.8555555555555555,0.8555555555555555,0.0,180,untruncated IPCW; 
+power_law__heteroscedastic_gaussian,42,3,200,,Integrated Brier,0.05598921733751756,,,25,"common supported horizons, training-fold censor KM"
+power_law__heteroscedastic_gaussian,42,3,400,,Uno C-index,0.8782051282051282,0.8782051282051282,0.0,156,untruncated IPCW; 
+power_law__heteroscedastic_gaussian,42,3,400,,Integrated Brier,0.10008452154094877,,,24,"common supported horizons, training-fold censor KM"
+power_law__heteroscedastic_gaussian,42,4,50,,Uno C-index,0.8611111111111112,0.8611111111111112,0.0,180,untruncated IPCW; 
+power_law__heteroscedastic_gaussian,42,4,50,,Integrated Brier,0.03540037857684352,,,25,"common supported horizons, training-fold censor KM"
+power_law__heteroscedastic_gaussian,42,4,100,,Uno C-index,0.7888888888888889,0.7888888888888889,0.0,180,untruncated IPCW; 
+power_law__heteroscedastic_gaussian,42,4,100,,Integrated Brier,0.09089024222776704,,,25,"common supported horizons, training-fold censor KM"
+power_law__heteroscedastic_gaussian,42,4,150,,Uno C-index,0.7756410256410257,0.7756410256410257,0.0,156,untruncated IPCW; 
+power_law__heteroscedastic_gaussian,42,4,150,,Integrated Brier,0.11942070002978605,,,24,"common supported horizons, training-fold censor KM"
+power_law__heteroscedastic_gaussian,42,4,200,,Uno C-index,0.8076923076923077,0.8076923076923077,0.0,156,untruncated IPCW; 
+power_law__heteroscedastic_gaussian,42,4,200,,Integrated Brier,0.09332193720750181,,,24,"common supported horizons, training-fold censor KM"
+power_law__heteroscedastic_gaussian,42,4,400,,Uno C-index,0.9423076923076923,0.9423076923076923,0.0,156,untruncated IPCW; 
+power_law__heteroscedastic_gaussian,42,4,400,,Integrated Brier,0.05462016282701272,,,24,"common supported horizons, training-fold censor KM"
+power_law__heteroscedastic_gaussian,42,5,50,,Uno C-index,0.7884615384615384,0.7884615384615384,0.0,156,untruncated IPCW; 
+power_law__heteroscedastic_gaussian,42,5,50,,Integrated Brier,0.03702153093124175,,,24,"common supported horizons, training-fold censor KM"
+power_law__heteroscedastic_gaussian,42,5,100,,Uno C-index,0.7051282051282052,0.7051282051282052,0.0,156,untruncated IPCW; 
+power_law__heteroscedastic_gaussian,42,5,100,,Integrated Brier,0.09139456665646473,,,24,"common supported horizons, training-fold censor KM"
+power_law__heteroscedastic_gaussian,42,5,150,,Uno C-index,0.8269230769230769,0.8269230769230769,0.0,156,untruncated IPCW; 
+power_law__heteroscedastic_gaussian,42,5,150,,Integrated Brier,0.08191919607274496,,,24,"common supported horizons, training-fold censor KM"
+power_law__heteroscedastic_gaussian,42,5,200,,Uno C-index,0.6987179487179487,0.6987179487179487,0.0,156,untruncated IPCW; 
+power_law__heteroscedastic_gaussian,42,5,200,,Integrated Brier,0.10850240237853073,,,24,"common supported horizons, training-fold censor KM"
+power_law__heteroscedastic_gaussian,42,5,400,,Uno C-index,0.9551282051282052,0.9551282051282052,0.0,156,untruncated IPCW; 
+power_law__heteroscedastic_gaussian,42,5,400,,Integrated Brier,0.07572176606895611,,,24,"common supported horizons, training-fold censor KM"
+power_law__student_t,42,1,50,,Uno C-index,0.8672782358841717,0.8672782358841717,0.0,161,untruncated IPCW; 
+power_law__student_t,42,1,50,,Integrated Brier,0.04637734416795729,,,25,"common supported horizons, training-fold censor KM"
+power_law__student_t,42,1,100,,Uno C-index,0.8614248227721063,0.8614248227721062,1.1102230246251565e-16,161,untruncated IPCW; 
+power_law__student_t,42,1,100,,Integrated Brier,0.049287428015952005,,,25,"common supported horizons, training-fold censor KM"
+power_law__student_t,42,1,150,,Uno C-index,0.9239056295431483,0.9239056295431483,0.0,161,untruncated IPCW; 
+power_law__student_t,42,1,150,,Integrated Brier,0.0347627092252869,,,25,"common supported horizons, training-fold censor KM"
+power_law__student_t,42,1,200,,Uno C-index,0.8731316489962373,0.8731316489962373,0.0,161,untruncated IPCW; 
+power_law__student_t,42,1,200,,Integrated Brier,0.06770869051795679,,,25,"common supported horizons, training-fold censor KM"
+power_law__student_t,42,1,400,,Uno C-index,0.988293173775869,0.988293173775869,0.0,161,untruncated IPCW; 
+power_law__student_t,42,1,400,,Integrated Brier,0.03633859689806385,,,25,"common supported horizons, training-fold censor KM"
+power_law__student_t,42,2,50,,Uno C-index,0.7992599622434936,0.7992599622434937,1.1102230246251565e-16,179,untruncated IPCW; 
+power_law__student_t,42,2,50,,Integrated Brier,0.08442879082151984,,,25,"common supported horizons, training-fold censor KM"
+power_law__student_t,42,2,100,,Uno C-index,0.8607153271974747,0.8607153271974747,0.0,179,untruncated IPCW; 
+power_law__student_t,42,2,100,,Integrated Brier,0.02603342589285833,,,25,"common supported horizons, training-fold censor KM"
+power_law__student_t,42,2,150,,Uno C-index,0.9108578094063838,0.9108578094063838,0.0,179,untruncated IPCW; 
+power_law__student_t,42,2,150,,Integrated Brier,0.05434890060689753,,,25,"common supported horizons, training-fold censor KM"
+power_law__student_t,42,2,200,,Uno C-index,0.8885722617579798,0.8885722617579798,0.0,179,untruncated IPCW; 
+power_law__student_t,42,2,200,,Integrated Brier,0.08694278550593978,,,25,"common supported horizons, training-fold censor KM"
+power_law__student_t,42,2,400,,Uno C-index,0.9612155769605556,0.9612155769605556,0.0,155,untruncated IPCW; 
+power_law__student_t,42,2,400,,Integrated Brier,0.030819711423609723,,,24,"common supported horizons, training-fold censor KM"
+power_law__student_t,42,3,50,,Uno C-index,0.7666666666666667,0.7666666666666667,0.0,180,untruncated IPCW; 
+power_law__student_t,42,3,50,,Integrated Brier,0.06414427855380829,,,25,"common supported horizons, training-fold censor KM"
+power_law__student_t,42,3,100,,Uno C-index,0.9388888888888889,0.9388888888888889,0.0,180,untruncated IPCW; 
+power_law__student_t,42,3,100,,Integrated Brier,0.03989257723515157,,,25,"common supported horizons, training-fold censor KM"
+power_law__student_t,42,3,150,,Uno C-index,0.8055555555555556,0.8055555555555556,0.0,180,untruncated IPCW; 
+power_law__student_t,42,3,150,,Integrated Brier,0.0985358832113889,,,25,"common supported horizons, training-fold censor KM"
+power_law__student_t,42,3,200,,Uno C-index,0.9277777777777778,0.9277777777777778,0.0,180,untruncated IPCW; 
+power_law__student_t,42,3,200,,Integrated Brier,0.03528187596351748,,,25,"common supported horizons, training-fold censor KM"
+power_law__student_t,42,3,400,,Uno C-index,0.8653846153846154,0.8653846153846154,0.0,156,untruncated IPCW; 
+power_law__student_t,42,3,400,,Integrated Brier,0.1903799926464704,,,24,"common supported horizons, training-fold censor KM"
+power_law__student_t,42,4,50,,Uno C-index,0.8722222222222222,0.8722222222222222,0.0,180,untruncated IPCW; 
+power_law__student_t,42,4,50,,Integrated Brier,0.05074456789254555,,,25,"common supported horizons, training-fold censor KM"
+power_law__student_t,42,4,100,,Uno C-index,0.7611111111111111,0.7611111111111111,0.0,180,untruncated IPCW; 
+power_law__student_t,42,4,100,,Integrated Brier,0.11754258366035235,,,25,"common supported horizons, training-fold censor KM"
+power_law__student_t,42,4,150,,Uno C-index,0.782051282051282,0.782051282051282,0.0,156,untruncated IPCW; 
+power_law__student_t,42,4,150,,Integrated Brier,0.1350511649020076,,,24,"common supported horizons, training-fold censor KM"
+power_law__student_t,42,4,200,,Uno C-index,0.7884615384615384,0.7884615384615384,0.0,156,untruncated IPCW; 
+power_law__student_t,42,4,200,,Integrated Brier,0.11975990693910826,,,24,"common supported horizons, training-fold censor KM"
+power_law__student_t,42,4,400,,Uno C-index,0.9166666666666666,0.9166666666666666,0.0,156,untruncated IPCW; 
+power_law__student_t,42,4,400,,Integrated Brier,0.0625194152655006,,,24,"common supported horizons, training-fold censor KM"
+power_law__student_t,42,5,50,,Uno C-index,0.6474358974358975,0.6474358974358975,0.0,156,untruncated IPCW; 
+power_law__student_t,42,5,50,,Integrated Brier,0.16239875346864638,,,24,"common supported horizons, training-fold censor KM"
+power_law__student_t,42,5,100,,Uno C-index,0.7115384615384616,0.7115384615384616,0.0,156,untruncated IPCW; 
+power_law__student_t,42,5,100,,Integrated Brier,0.14744963337746234,,,24,"common supported horizons, training-fold censor KM"
+power_law__student_t,42,5,150,,Uno C-index,0.8653846153846154,0.8653846153846154,0.0,156,untruncated IPCW; 
+power_law__student_t,42,5,150,,Integrated Brier,0.06567793825372267,,,24,"common supported horizons, training-fold censor KM"
+power_law__student_t,42,5,200,,Uno C-index,0.6794871794871795,0.6794871794871795,0.0,156,untruncated IPCW; 
+power_law__student_t,42,5,200,,Integrated Brier,0.14919009203590053,,,24,"common supported horizons, training-fold censor KM"
+power_law__student_t,42,5,400,,Uno C-index,0.967948717948718,0.967948717948718,0.0,156,untruncated IPCW; 
+power_law__student_t,42,5,400,,Integrated Brier,0.10480477428754269,,,24,"common supported horizons, training-fold censor KM"
+sqrt_linear__gaussian,42,1,50,,Uno C-index,0.8848384752203684,0.8848384752203683,1.1102230246251565e-16,161,untruncated IPCW; 
+sqrt_linear__gaussian,42,1,50,,Integrated Brier,0.0769891299381345,,,25,"common supported horizons, training-fold censor KM"
+sqrt_linear__gaussian,42,1,100,,Uno C-index,0.9121988033190173,0.9121988033190171,1.1102230246251565e-16,161,untruncated IPCW; 
+sqrt_linear__gaussian,42,1,100,,Integrated Brier,0.06864910978184599,,,25,"common supported horizons, training-fold censor KM"
+sqrt_linear__gaussian,42,1,150,,Uno C-index,0.9531726951034759,0.9531726951034758,1.1102230246251565e-16,161,untruncated IPCW; 
+sqrt_linear__gaussian,42,1,150,,Integrated Brier,0.0642438649525247,,,25,"common supported horizons, training-fold censor KM"
+sqrt_linear__gaussian,42,1,200,,Uno C-index,0.9291722851922048,0.9291722851922048,0.0,161,untruncated IPCW; 
+sqrt_linear__gaussian,42,1,200,,Integrated Brier,0.05441231578338179,,,25,"common supported horizons, training-fold censor KM"
+sqrt_linear__gaussian,42,1,400,,Uno C-index,0.988293173775869,0.988293173775869,0.0,161,untruncated IPCW; 
+sqrt_linear__gaussian,42,1,400,,Integrated Brier,0.03935577999283298,,,25,"common supported horizons, training-fold censor KM"
+sqrt_linear__gaussian,42,2,50,,Uno C-index,0.8271168968039987,0.8271168968039987,0.0,179,untruncated IPCW; 
+sqrt_linear__gaussian,42,2,50,,Integrated Brier,0.08088046280000839,,,25,"common supported horizons, training-fold censor KM"
+sqrt_linear__gaussian,42,2,100,,Uno C-index,0.8662867141095757,0.8662867141095757,0.0,179,untruncated IPCW; 
+sqrt_linear__gaussian,42,2,100,,Integrated Brier,0.03127323727673638,,,25,"common supported horizons, training-fold censor KM"
+sqrt_linear__gaussian,42,2,150,,Uno C-index,0.8941436486700808,0.8941436486700808,0.0,179,untruncated IPCW; 
+sqrt_linear__gaussian,42,2,150,,Integrated Brier,0.05556941791374127,,,25,"common supported horizons, training-fold censor KM"
+sqrt_linear__gaussian,42,2,200,,Uno C-index,0.8997150355821818,0.8997150355821818,0.0,179,untruncated IPCW; 
+sqrt_linear__gaussian,42,2,200,,Integrated Brier,0.08996286440194153,,,25,"common supported horizons, training-fold censor KM"
+sqrt_linear__gaussian,42,2,400,,Uno C-index,0.9419215482468832,0.9419215482468832,0.0,155,untruncated IPCW; 
+sqrt_linear__gaussian,42,2,400,,Integrated Brier,0.033439805278596434,,,24,"common supported horizons, training-fold censor KM"
+sqrt_linear__gaussian,42,3,50,,Uno C-index,0.8722222222222222,0.8722222222222222,0.0,180,untruncated IPCW; 
+sqrt_linear__gaussian,42,3,50,,Integrated Brier,0.06854543338028357,,,25,"common supported horizons, training-fold censor KM"
+sqrt_linear__gaussian,42,3,100,,Uno C-index,0.9055555555555556,0.9055555555555556,0.0,180,untruncated IPCW; 
+sqrt_linear__gaussian,42,3,100,,Integrated Brier,0.10030709099716832,,,25,"common supported horizons, training-fold censor KM"
+sqrt_linear__gaussian,42,3,150,,Uno C-index,0.8944444444444445,0.8944444444444445,0.0,180,untruncated IPCW; 
+sqrt_linear__gaussian,42,3,150,,Integrated Brier,0.12430442535227743,,,25,"common supported horizons, training-fold censor KM"
+sqrt_linear__gaussian,42,3,200,,Uno C-index,0.8722222222222222,0.8722222222222222,0.0,180,untruncated IPCW; 
+sqrt_linear__gaussian,42,3,200,,Integrated Brier,0.06935877985934205,,,25,"common supported horizons, training-fold censor KM"
+sqrt_linear__gaussian,42,3,400,,Uno C-index,0.9294871794871795,0.9294871794871795,0.0,156,untruncated IPCW; 
+sqrt_linear__gaussian,42,3,400,,Integrated Brier,0.06447594492433573,,,24,"common supported horizons, training-fold censor KM"
+sqrt_linear__gaussian,42,4,50,,Uno C-index,0.9222222222222223,0.9222222222222223,0.0,180,untruncated IPCW; 
+sqrt_linear__gaussian,42,4,50,,Integrated Brier,0.046782189146695484,,,25,"common supported horizons, training-fold censor KM"
+sqrt_linear__gaussian,42,4,100,,Uno C-index,0.9,0.9,0.0,180,untruncated IPCW; 
+sqrt_linear__gaussian,42,4,100,,Integrated Brier,0.026203175009310527,,,25,"common supported horizons, training-fold censor KM"
+sqrt_linear__gaussian,42,4,150,,Uno C-index,0.9487179487179487,0.9487179487179487,0.0,156,untruncated IPCW; 
+sqrt_linear__gaussian,42,4,150,,Integrated Brier,0.035521082606436154,,,24,"common supported horizons, training-fold censor KM"
+sqrt_linear__gaussian,42,4,200,,Uno C-index,0.967948717948718,0.967948717948718,0.0,156,untruncated IPCW; 
+sqrt_linear__gaussian,42,4,200,,Integrated Brier,0.03361120199317952,,,24,"common supported horizons, training-fold censor KM"
+sqrt_linear__gaussian,42,4,400,,Uno C-index,0.9743589743589743,0.9743589743589743,0.0,156,untruncated IPCW; 
+sqrt_linear__gaussian,42,4,400,,Integrated Brier,0.008200599137098979,,,24,"common supported horizons, training-fold censor KM"
+sqrt_linear__gaussian,42,5,50,,Uno C-index,0.8910256410256411,0.8910256410256411,0.0,156,untruncated IPCW; 
+sqrt_linear__gaussian,42,5,50,,Integrated Brier,0.03113591638529684,,,24,"common supported horizons, training-fold censor KM"
+sqrt_linear__gaussian,42,5,100,,Uno C-index,0.9166666666666666,0.9166666666666666,0.0,156,untruncated IPCW; 
+sqrt_linear__gaussian,42,5,100,,Integrated Brier,0.03674072444910803,,,24,"common supported horizons, training-fold censor KM"
+sqrt_linear__gaussian,42,5,150,,Uno C-index,0.8846153846153846,0.8846153846153846,0.0,156,untruncated IPCW; 
+sqrt_linear__gaussian,42,5,150,,Integrated Brier,0.042802933944442116,,,24,"common supported horizons, training-fold censor KM"
+sqrt_linear__gaussian,42,5,200,,Uno C-index,0.8910256410256411,0.8910256410256411,0.0,156,untruncated IPCW; 
+sqrt_linear__gaussian,42,5,200,,Integrated Brier,0.035072238052304396,,,24,"common supported horizons, training-fold censor KM"
+sqrt_linear__gaussian,42,5,400,,Uno C-index,0.9551282051282052,0.9551282051282052,0.0,156,untruncated IPCW; 
+sqrt_linear__gaussian,42,5,400,,Integrated Brier,0.015075968910947014,,,24,"common supported horizons, training-fold censor KM"
+sqrt_linear__heteroscedastic_gaussian,42,1,50,,Uno C-index,0.7554766292919181,0.755476629291918,1.1102230246251565e-16,161,untruncated IPCW; 
+sqrt_linear__heteroscedastic_gaussian,42,1,50,,Integrated Brier,0.11665371478436376,,,25,"common supported horizons, training-fold censor KM"
+sqrt_linear__heteroscedastic_gaussian,42,1,100,,Uno C-index,0.7096896385943824,0.7096896385943822,2.220446049250313e-16,161,untruncated IPCW; 
+sqrt_linear__heteroscedastic_gaussian,42,1,100,,Integrated Brier,0.15173627950831306,,,25,"common supported horizons, training-fold censor KM"
+sqrt_linear__heteroscedastic_gaussian,42,1,150,,Uno C-index,0.8940518065198118,0.8940518065198116,1.1102230246251565e-16,161,untruncated IPCW; 
+sqrt_linear__heteroscedastic_gaussian,42,1,150,,Integrated Brier,0.10284971894581675,,,25,"common supported horizons, training-fold censor KM"
+sqrt_linear__heteroscedastic_gaussian,42,1,200,,Uno C-index,0.8432778259729008,0.8432778259729007,1.1102230246251565e-16,161,untruncated IPCW; 
+sqrt_linear__heteroscedastic_gaussian,42,1,200,,Integrated Brier,0.09095775632842919,,,25,"common supported horizons, training-fold censor KM"
+sqrt_linear__heteroscedastic_gaussian,42,1,400,,Uno C-index,0.9523062718407856,0.9523062718407856,0.0,161,untruncated IPCW; 
+sqrt_linear__heteroscedastic_gaussian,42,1,400,,Integrated Brier,0.17783200248365014,,,25,"common supported horizons, training-fold censor KM"
+sqrt_linear__heteroscedastic_gaussian,42,2,50,,Uno C-index,0.7101177716498774,0.7101177716498774,0.0,179,untruncated IPCW; 
+sqrt_linear__heteroscedastic_gaussian,42,2,50,,Integrated Brier,0.11921056207445711,,,25,"common supported horizons, training-fold censor KM"
+sqrt_linear__heteroscedastic_gaussian,42,2,100,,Uno C-index,0.7212605454740795,0.7212605454740795,0.0,179,untruncated IPCW; 
+sqrt_linear__heteroscedastic_gaussian,42,2,100,,Integrated Brier,0.08092077582344803,,,25,"common supported horizons, training-fold censor KM"
+sqrt_linear__heteroscedastic_gaussian,42,2,150,,Uno C-index,0.8997150355821818,0.8997150355821818,0.0,179,untruncated IPCW; 
+sqrt_linear__heteroscedastic_gaussian,42,2,150,,Integrated Brier,0.05309414760141952,,,25,"common supported horizons, training-fold censor KM"
+sqrt_linear__heteroscedastic_gaussian,42,2,200,,Uno C-index,0.8438310575403017,0.8438310575403017,0.0,179,untruncated IPCW; 
+sqrt_linear__heteroscedastic_gaussian,42,2,200,,Integrated Brier,0.1383948410659308,,,25,"common supported horizons, training-fold censor KM"
+sqrt_linear__heteroscedastic_gaussian,42,2,400,,Uno C-index,0.9224311539211112,0.9224311539211112,0.0,155,untruncated IPCW; 
+sqrt_linear__heteroscedastic_gaussian,42,2,400,,Integrated Brier,0.0788602856077239,,,24,"common supported horizons, training-fold censor KM"
+sqrt_linear__heteroscedastic_gaussian,42,3,50,,Uno C-index,0.23333333333333334,0.23333333333333334,0.0,180,untruncated IPCW; 
+sqrt_linear__heteroscedastic_gaussian,42,3,50,,Integrated Brier,0.402157359953096,,,25,"common supported horizons, training-fold censor KM"
+sqrt_linear__heteroscedastic_gaussian,42,3,100,,Uno C-index,0.5111111111111111,0.5111111111111111,0.0,180,untruncated IPCW; 
+sqrt_linear__heteroscedastic_gaussian,42,3,100,,Integrated Brier,0.35790404243367985,,,25,"common supported horizons, training-fold censor KM"
+sqrt_linear__heteroscedastic_gaussian,42,3,150,,Uno C-index,0.38333333333333336,0.38333333333333336,0.0,180,untruncated IPCW; 
+sqrt_linear__heteroscedastic_gaussian,42,3,150,,Integrated Brier,0.41075358315650845,,,25,"common supported horizons, training-fold censor KM"
+sqrt_linear__heteroscedastic_gaussian,42,3,200,,Uno C-index,0.3611111111111111,0.3611111111111111,0.0,180,untruncated IPCW; 
+sqrt_linear__heteroscedastic_gaussian,42,3,200,,Integrated Brier,0.4214735665880623,,,25,"common supported horizons, training-fold censor KM"
+sqrt_linear__heteroscedastic_gaussian,42,3,400,,Uno C-index,0.46794871794871795,0.46794871794871795,0.0,156,untruncated IPCW; 
+sqrt_linear__heteroscedastic_gaussian,42,3,400,,Integrated Brier,0.6047065930496313,,,24,"common supported horizons, training-fold censor KM"
+sqrt_linear__heteroscedastic_gaussian,42,4,50,,Uno C-index,0.6833333333333333,0.6833333333333333,0.0,180,untruncated IPCW; 
+sqrt_linear__heteroscedastic_gaussian,42,4,50,,Integrated Brier,0.10295553712908827,,,25,"common supported horizons, training-fold censor KM"
+sqrt_linear__heteroscedastic_gaussian,42,4,100,,Uno C-index,0.4777777777777778,0.4777777777777778,0.0,180,untruncated IPCW; 
+sqrt_linear__heteroscedastic_gaussian,42,4,100,,Integrated Brier,0.28718096922241726,,,25,"common supported horizons, training-fold censor KM"
+sqrt_linear__heteroscedastic_gaussian,42,4,150,,Uno C-index,0.5576923076923077,0.5576923076923077,0.0,156,untruncated IPCW; 
+sqrt_linear__heteroscedastic_gaussian,42,4,150,,Integrated Brier,0.2588718007803361,,,24,"common supported horizons, training-fold censor KM"
+sqrt_linear__heteroscedastic_gaussian,42,4,200,,Uno C-index,0.5961538461538461,0.5961538461538461,0.0,156,untruncated IPCW; 
+sqrt_linear__heteroscedastic_gaussian,42,4,200,,Integrated Brier,0.2394891650172637,,,24,"common supported horizons, training-fold censor KM"
+sqrt_linear__heteroscedastic_gaussian,42,4,400,,Uno C-index,0.5897435897435898,0.5897435897435898,0.0,156,untruncated IPCW; 
+sqrt_linear__heteroscedastic_gaussian,42,4,400,,Integrated Brier,0.3775342204139535,,,24,"common supported horizons, training-fold censor KM"
+sqrt_linear__heteroscedastic_gaussian,42,5,50,,Uno C-index,0.4358974358974359,0.4358974358974359,0.0,156,untruncated IPCW; 
+sqrt_linear__heteroscedastic_gaussian,42,5,50,,Integrated Brier,0.2872420372332746,,,24,"common supported horizons, training-fold censor KM"
+sqrt_linear__heteroscedastic_gaussian,42,5,100,,Uno C-index,0.27564102564102566,0.27564102564102566,0.0,156,untruncated IPCW; 
+sqrt_linear__heteroscedastic_gaussian,42,5,100,,Integrated Brier,0.34314921107776636,,,24,"common supported horizons, training-fold censor KM"
+sqrt_linear__heteroscedastic_gaussian,42,5,150,,Uno C-index,0.6153846153846154,0.6153846153846154,0.0,156,untruncated IPCW; 
+sqrt_linear__heteroscedastic_gaussian,42,5,150,,Integrated Brier,0.192662926012192,,,24,"common supported horizons, training-fold censor KM"
+sqrt_linear__heteroscedastic_gaussian,42,5,200,,Uno C-index,0.46153846153846156,0.46153846153846156,0.0,156,untruncated IPCW; 
+sqrt_linear__heteroscedastic_gaussian,42,5,200,,Integrated Brier,0.2818008927397758,,,24,"common supported horizons, training-fold censor KM"
+sqrt_linear__heteroscedastic_gaussian,42,5,400,,Uno C-index,0.6025641025641025,0.6025641025641025,0.0,156,untruncated IPCW; 
+sqrt_linear__heteroscedastic_gaussian,42,5,400,,Integrated Brier,0.49175158926574786,,,24,"common supported horizons, training-fold censor KM"
+sqrt_linear__student_t,42,1,50,,Uno C-index,0.24992322708416792,0.24992322708416806,1.3877787807814457e-16,161,untruncated IPCW; 
+sqrt_linear__student_t,42,1,50,,Integrated Brier,0.38175591983662865,,,25,"common supported horizons, training-fold censor KM"
+sqrt_linear__student_t,42,1,100,,Uno C-index,0.3292310506557457,0.32923105065574587,1.6653345369377348e-16,161,untruncated IPCW; 
+sqrt_linear__student_t,42,1,100,,Integrated Brier,0.399729541718432,,,25,"common supported horizons, training-fold censor KM"
+sqrt_linear__student_t,42,1,150,,Uno C-index,0.3576316929533831,0.3576316929533833,2.220446049250313e-16,161,untruncated IPCW; 
+sqrt_linear__student_t,42,1,150,,Integrated Brier,0.3580689412726986,,,25,"common supported horizons, training-fold censor KM"
+sqrt_linear__student_t,42,1,200,,Uno C-index,0.27229656533344143,0.2722965653334416,1.6653345369377348e-16,161,untruncated IPCW; 
+sqrt_linear__student_t,42,1,200,,Integrated Brier,0.43428247914721124,,,25,"common supported horizons, training-fold censor KM"
+sqrt_linear__student_t,42,1,400,,Uno C-index,0.45568653513279783,0.455686535132798,1.6653345369377348e-16,161,untruncated IPCW; 
+sqrt_linear__student_t,42,1,400,,Integrated Brier,0.623485898521876,,,25,"common supported horizons, training-fold censor KM"
+sqrt_linear__student_t,42,2,50,,Uno C-index,0.5198400720340934,0.5198400720340934,0.0,179,untruncated IPCW; 
+sqrt_linear__student_t,42,2,50,,Integrated Brier,0.2713714363074054,,,25,"common supported horizons, training-fold censor KM"
+sqrt_linear__student_t,42,2,100,,Uno C-index,0.5254114589461945,0.5254114589461945,0.0,179,untruncated IPCW; 
+sqrt_linear__student_t,42,2,100,,Integrated Brier,0.2681095359211039,,,25,"common supported horizons, training-fold censor KM"
+sqrt_linear__student_t,42,2,150,,Uno C-index,0.7935184664105227,0.7935184664105227,0.0,179,untruncated IPCW; 
+sqrt_linear__student_t,42,2,150,,Integrated Brier,0.13436158372664161,,,25,"common supported horizons, training-fold censor KM"
+sqrt_linear__student_t,42,2,200,,Uno C-index,0.6817505103267626,0.6817505103267626,0.0,179,untruncated IPCW; 
+sqrt_linear__student_t,42,2,200,,Integrated Brier,0.24397472691580557,,,25,"common supported horizons, training-fold censor KM"
+sqrt_linear__student_t,42,2,400,,Uno C-index,0.8450586734543221,0.8450586734543222,1.1102230246251565e-16,155,untruncated IPCW; 
+sqrt_linear__student_t,42,2,400,,Integrated Brier,0.2466193974894396,,,24,"common supported horizons, training-fold censor KM"
+sqrt_linear__student_t,42,3,50,,Uno C-index,0.17777777777777778,0.17777777777777778,0.0,180,untruncated IPCW; 
+sqrt_linear__student_t,42,3,50,,Integrated Brier,0.4323517767466355,,,25,"common supported horizons, training-fold censor KM"
+sqrt_linear__student_t,42,3,100,,Uno C-index,0.4111111111111111,0.4111111111111111,0.0,180,untruncated IPCW; 
+sqrt_linear__student_t,42,3,100,,Integrated Brier,0.43651259937456205,,,25,"common supported horizons, training-fold censor KM"
+sqrt_linear__student_t,42,3,150,,Uno C-index,0.3055555555555556,0.3055555555555556,0.0,180,untruncated IPCW; 
+sqrt_linear__student_t,42,3,150,,Integrated Brier,0.45779920828023457,,,25,"common supported horizons, training-fold censor KM"
+sqrt_linear__student_t,42,3,200,,Uno C-index,0.26666666666666666,0.26666666666666666,0.0,180,untruncated IPCW; 
+sqrt_linear__student_t,42,3,200,,Integrated Brier,0.48408020573812277,,,25,"common supported horizons, training-fold censor KM"
+sqrt_linear__student_t,42,3,400,,Uno C-index,0.28205128205128205,0.28205128205128205,0.0,156,untruncated IPCW; 
+sqrt_linear__student_t,42,3,400,,Integrated Brier,0.6594930095643138,,,24,"common supported horizons, training-fold censor KM"
+sqrt_linear__student_t,42,4,50,,Uno C-index,0.46111111111111114,0.46111111111111114,0.0,180,untruncated IPCW; 
+sqrt_linear__student_t,42,4,50,,Integrated Brier,0.21039520828087885,,,25,"common supported horizons, training-fold censor KM"
+sqrt_linear__student_t,42,4,100,,Uno C-index,0.32222222222222224,0.32222222222222224,0.0,180,untruncated IPCW; 
+sqrt_linear__student_t,42,4,100,,Integrated Brier,0.4068572252120476,,,25,"common supported horizons, training-fold censor KM"
+sqrt_linear__student_t,42,4,150,,Uno C-index,0.3269230769230769,0.3269230769230769,0.0,156,untruncated IPCW; 
+sqrt_linear__student_t,42,4,150,,Integrated Brier,0.43933264312167875,,,24,"common supported horizons, training-fold censor KM"
+sqrt_linear__student_t,42,4,200,,Uno C-index,0.5,0.5,0.0,156,untruncated IPCW; 
+sqrt_linear__student_t,42,4,200,,Integrated Brier,0.3710034908054866,,,24,"common supported horizons, training-fold censor KM"
+sqrt_linear__student_t,42,4,400,,Uno C-index,0.5256410256410257,0.5256410256410257,0.0,156,untruncated IPCW; 
+sqrt_linear__student_t,42,4,400,,Integrated Brier,0.486749424549476,,,24,"common supported horizons, training-fold censor KM"
+sqrt_linear__student_t,42,5,50,,Uno C-index,0.38461538461538464,0.38461538461538464,0.0,156,untruncated IPCW; 
+sqrt_linear__student_t,42,5,50,,Integrated Brier,0.36834008034035426,,,24,"common supported horizons, training-fold censor KM"
+sqrt_linear__student_t,42,5,100,,Uno C-index,0.20512820512820512,0.20512820512820512,0.0,156,untruncated IPCW; 
+sqrt_linear__student_t,42,5,100,,Integrated Brier,0.5135548832895667,,,24,"common supported horizons, training-fold censor KM"
+sqrt_linear__student_t,42,5,150,,Uno C-index,0.5192307692307693,0.5192307692307693,0.0,156,untruncated IPCW; 
+sqrt_linear__student_t,42,5,150,,Integrated Brier,0.2954402176944158,,,24,"common supported horizons, training-fold censor KM"
+sqrt_linear__student_t,42,5,200,,Uno C-index,0.17307692307692307,0.17307692307692307,0.0,156,untruncated IPCW; 
+sqrt_linear__student_t,42,5,200,,Integrated Brier,0.49359465517857115,,,24,"common supported horizons, training-fold censor KM"
+sqrt_linear__student_t,42,5,400,,Uno C-index,0.2948717948717949,0.2948717948717949,0.0,156,untruncated IPCW; 
+sqrt_linear__student_t,42,5,400,,Integrated Brier,0.609955210666814,,,24,"common supported horizons, training-fold censor KM"

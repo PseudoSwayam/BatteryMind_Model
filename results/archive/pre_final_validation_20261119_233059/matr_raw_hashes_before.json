@@ -1,0 +1,23 @@
+[
+  {
+    "file": "2017-05-12_batchdata_updated_struct_errorcorrect.mat",
+    "size_bytes": 3025320241,
+    "sha256_before": "9d928ab978f0e3c70b31cb833a749fedd35094d01af76475d69b40aa3497f5ba",
+    "bytes_read": 3025320241,
+    "mtime_ns_before": 1795105563587110300
+  },
+  {
+    "file": "2017-06-30_batchdata_updated_struct_errorcorrect.mat",
+    "size_bytes": 2007331155,
+    "sha256_before": "63ab200d09ecb237fee5ef3a5c5db76e3212e3206a0bd92f769e1427fed338b8",
+    "bytes_read": 2007331155,
+    "mtime_ns_before": 1795105258744405800
+  },
+  {
+    "file": "2018-04-12_batchdata_updated_struct_errorcorrect.mat",
+    "size_bytes": 3236690412,
+    "sha256_before": "62c30e413b63e6144720e016deed3661fac8468641794a5807b123fe84717998",
+    "bytes_read": 3236690412,
+    "mtime_ns_before": 1795105875666007200
+  }
+]

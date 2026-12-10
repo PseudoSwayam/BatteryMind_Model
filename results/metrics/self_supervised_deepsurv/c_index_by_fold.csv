@@ -1,0 +1,7 @@
+fold,n_train_cells,n_test_cells,n_train_events,n_test_events,n_train_censored,n_test_censored,concordance_index,risk_direction,split
+1,99,25,34,9,65,16,0.6966292134831461,higher score predicts shorter survival,GroupKFold by canonical cell_id
+2,99,25,34,9,65,16,0.7094972067039106,higher score predicts shorter survival,GroupKFold by canonical cell_id
+3,99,25,34,9,65,16,0.8,higher score predicts shorter survival,GroupKFold by canonical cell_id
+4,99,25,35,8,64,17,0.7621951219512195,higher score predicts shorter survival,GroupKFold by canonical cell_id
+5,100,24,35,8,65,16,0.7692307692307693,higher score predicts shorter survival,GroupKFold by canonical cell_id
+pooled_oof,124,124,43,43,81,81,0.7349839523154517,higher score predicts shorter survival,pooled out-of-fold predictions; GroupKFold by canonical cell_id

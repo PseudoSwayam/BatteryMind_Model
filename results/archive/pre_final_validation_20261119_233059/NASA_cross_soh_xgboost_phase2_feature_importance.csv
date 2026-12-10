@@ -1,0 +1,14 @@
+feature,importance
+cycle_index,0.34032503
+voltage_min,0.0024381655
+voltage_max,0.003444791
+voltage_mean,0.2378827
+voltage_std,0.0050759856
+current_min,0.0010885745
+current_max,0.008956206
+current_mean,0.10024099
+current_std,0.08980775
+temperature_min,0.0061480287
+temperature_max,0.0072079496
+temperature_mean,0.010544585
+temperature_std,0.1868392

@@ -1,0 +1,7 @@
+fold,threshold_train_p99,n_train_normal_cycle_scores,n_test_cells,n_test_cycles_scored,precision,recall,f1,confusion_matrix_tn_fp_fn_tp,fault_definition,nominal_false_positive_rate
+1,48.04229587316187,4950.0,25,1250,0.0,0.0,0.0,"[[1000, 0], [250, 0]]",single random +15 C temperature impulse; synthetic label only,0.0
+2,42.70631670881549,4950.0,25,1250,0.3333333333333333,0.016,0.030534351145038167,"[[992, 8], [246, 4]]",single random +15 C temperature impulse; synthetic label only,0.0096
+3,39.72666572345081,4950.0,25,1250,0.1875,0.012,0.022556390977443608,"[[987, 13], [247, 3]]",single random +15 C temperature impulse; synthetic label only,0.0128
+4,42.984944067205156,4950.0,25,1250,0.14285714285714285,0.004,0.007782101167315175,"[[994, 6], [249, 1]]",single random +15 C temperature impulse; synthetic label only,0.0048
+5,66.32101431803177,5000.0,24,1200,0.19117647058823528,0.05416666666666667,0.08441558441558442,"[[905, 55], [227, 13]]",single random +15 C temperature impulse; synthetic label only,0.056666666666666664
+pooled_oof,,,124,6200,0.20388349514563106,0.016935483870967744,0.03127326880119136,"[[4878, 82], [1219, 21]]",single random +15 C temperature impulse; synthetic label only,

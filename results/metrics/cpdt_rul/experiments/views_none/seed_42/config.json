@@ -1,0 +1,47 @@
+{
+  "experiment": "views_none",
+  "seed": 42,
+  "epochs": 30,
+  "view_enabled": {
+    "temporal": false,
+    "curve": false,
+    "operating": false
+  },
+  "loss_weights": {
+    "trajectory": 1.0,
+    "survival": 0.15,
+    "masked": 0.05,
+    "next": 0.05
+  },
+  "temporal_features": [
+    "discharge_capacity_ah",
+    "discharge_voltage_mean",
+    "discharge_voltage_std",
+    "discharge_current_mean",
+    "discharge_current_std",
+    "discharge_temperature_mean",
+    "discharge_temperature_std",
+    "charge_duration_time_units",
+    "discharge_duration_time_units",
+    "internal_resistance"
+  ],
+  "curve_features": [
+    "q_at_2.0v_ah",
+    "q_at_2.2v_ah",
+    "q_at_2.4v_ah",
+    "q_at_2.6v_ah",
+    "q_at_2.8v_ah",
+    "q_at_3.0v_ah",
+    "q_at_3.2v_ah",
+    "q_at_3.4v_ah",
+    "q_at_3.6v_ah"
+  ],
+  "operating_features": [
+    "protocol_rate_1_c",
+    "protocol_knee_pct",
+    "protocol_rate_2_c",
+    "protocol_mean_rate_c",
+    "protocol_peak_rate_c"
+  ],
+  "split": "5-fold GroupKFold(cell_id)"
+}

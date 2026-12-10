@@ -1,0 +1,26 @@
+model,dataset,landmark,split,mae,rmse,r2,n_event_cells,harrell_c_index_all_cells,comparable_pairs,n_censored_cells
+Ridge,MATR published124,50,"5-fold GroupKFold(cell_id), event-only point supervision",50.43403265668234,79.86780507229955,-0.10699013089821796,43,0.5880330123796423,4362,81
+RandomForest,MATR published124,50,"5-fold GroupKFold(cell_id), event-only point supervision",42.768647256060056,72.29425301941762,0.0929989289772466,43,0.5286565795506648,4362,81
+ExtraTrees,MATR published124,50,"5-fold GroupKFold(cell_id), event-only point supervision",41.291770025839796,67.38882642179877,0.21190960081121468,43,0.5027510316368639,4362,81
+CatBoost,MATR published124,50,"5-fold GroupKFold(cell_id), event-only point supervision",45.224006469422946,75.0426450424947,0.022725612184473554,43,0.40944520861989914,4362,81
+XGBoost,MATR published124,50,"5-fold GroupKFold(cell_id), event-only point supervision",47.89591589639353,74.96857669680712,0.02465383245167252,43,0.4442916093535076,4362,81
+Ridge,MATR published124,100,"5-fold GroupKFold(cell_id), event-only point supervision",50.91478471996156,75.76648987106296,0.0037815384631387783,43,0.6801925722145805,4362,81
+RandomForest,MATR published124,100,"5-fold GroupKFold(cell_id), event-only point supervision",38.88503171527014,69.47883932455704,0.16226750845943583,43,0.6164603392939019,4362,81
+ExtraTrees,MATR published124,100,"5-fold GroupKFold(cell_id), event-only point supervision",39.19224806201552,64.21330095735009,0.2844331016194419,43,0.5428702430077946,4362,81
+CatBoost,MATR published124,100,"5-fold GroupKFold(cell_id), event-only point supervision",40.798366465193055,70.76918972655842,0.1308620831974312,43,0.6274644658413572,4362,81
+XGBoost,MATR published124,100,"5-fold GroupKFold(cell_id), event-only point supervision",43.61569781636083,71.64771802024894,0.10914919705066639,43,0.5682026593305823,4362,81
+Ridge,MATR published124,150,"5-fold GroupKFold(cell_id), event-only point supervision",40.238637516452094,61.12687240439702,-0.12495073472630813,42,0.781788157584336,4239,81
+RandomForest,MATR published124,150,"5-fold GroupKFold(cell_id), event-only point supervision",37.331729623330794,61.357942837562724,-0.1334718370956589,42,0.6968624675631045,4239,81
+ExtraTrees,MATR published124,150,"5-fold GroupKFold(cell_id), event-only point supervision",37.14982804232806,58.920473112402874,-0.04520530113200083,42,0.6183062042934654,4239,81
+CatBoost,MATR published124,150,"5-fold GroupKFold(cell_id), event-only point supervision",35.76502218765016,58.24152053246795,-0.02125586190654083,42,0.6968624675631045,4239,81
+XGBoost,MATR published124,150,"5-fold GroupKFold(cell_id), event-only point supervision",36.890565418061755,62.52095696175884,-0.1768480349827064,42,0.661240858693088,4239,81
+Ridge,MATR published124,200,"5-fold GroupKFold(cell_id), event-only point supervision",40.615063277883074,61.02250289672433,-0.12111247783836476,42,0.7725878744987025,4239,81
+RandomForest,MATR published124,200,"5-fold GroupKFold(cell_id), event-only point supervision",36.424848765432095,60.11702406548868,-0.08808820011218854,42,0.6577022882755367,4239,81
+ExtraTrees,MATR published124,200,"5-fold GroupKFold(cell_id), event-only point supervision",37.533187830687844,57.479023400390254,0.005309628270232847,42,0.6263269639065817,4239,81
+CatBoost,MATR published124,200,"5-fold GroupKFold(cell_id), event-only point supervision",33.95388366660329,57.23438321796768,0.01375874133655064,42,0.7338995046001415,4239,81
+XGBoost,MATR published124,200,"5-fold GroupKFold(cell_id), event-only point supervision",36.1795160202753,58.726453538307084,-0.03833310910753296,42,0.6506251474404341,4239,81
+Ridge,MATR published124,400,"5-fold GroupKFold(cell_id), event-only point supervision",20.934853235012916,38.42775855127575,0.28648727382424677,40,0.9159159159159159,3996,81
+RandomForest,MATR published124,400,"5-fold GroupKFold(cell_id), event-only point supervision",16.681430236892737,35.38262514897549,0.395088668636847,40,0.9419419419419419,3996,81
+ExtraTrees,MATR published124,400,"5-fold GroupKFold(cell_id), event-only point supervision",14.970541666666673,33.18745454892149,0.46781882961042864,40,0.9507007007007007,3996,81
+CatBoost,MATR published124,400,"5-fold GroupKFold(cell_id), event-only point supervision",16.100950461180386,34.04635882838344,0.4399162646472633,40,0.9594594594594594,3996,81
+XGBoost,MATR published124,400,"5-fold GroupKFold(cell_id), event-only point supervision",16.794734382629393,35.538451106804665,0.389748847136554,40,0.9344344344344344,3996,81

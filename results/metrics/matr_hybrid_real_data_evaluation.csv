@@ -1,0 +1,7 @@
+scope,n_cells,n_events,n_censored,harrell_c_index,comparable_pairs,r2,r2_status
+fold_1,25,9,16,0.6966292134831461,178,,not applicable: relative risk output; censored outcomes
+fold_2,25,9,16,0.7094972067039106,179,,not applicable: relative risk output; censored outcomes
+fold_3,25,9,16,0.8,180,,not applicable: relative risk output; censored outcomes
+fold_4,25,8,17,0.7621951219512195,164,,not applicable: relative risk output; censored outcomes
+fold_5,24,8,16,0.7692307692307693,156,,not applicable: relative risk output; censored outcomes
+pooled_oof,124,43,81,0.7349839523154517,4362,,not applicable: relative risk output; censored outcomes

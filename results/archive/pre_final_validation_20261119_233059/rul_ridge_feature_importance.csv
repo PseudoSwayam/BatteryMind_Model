@@ -1,0 +1,12 @@
+task,model,feature,importance
+rul,Ridge,cycle_index,22.557016681817114
+rul,Ridge,discharge_capacity_ah,13.252011960789307
+rul,Ridge,current_mean,9.846630067964444
+rul,Ridge,internal_resistance,5.559582707496766
+rul,Ridge,temperature_mean,4.6352925559030025
+rul,Ridge,capacity_lag_2,3.1683259775613792
+rul,Ridge,voltage_mean,2.4510534828520485
+rul,Ridge,rolling_capacity_slope,0.8634745718289351
+rul,Ridge,capacity_lag_1,0.5736061418344099
+rul,Ridge,capacity_fade_rate,0.24908619371164692
+rul,Ridge,voltage_std,0.1529784180673436

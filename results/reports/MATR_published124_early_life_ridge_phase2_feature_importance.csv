@@ -1,0 +1,16 @@
+feature,importance
+discharge_capacity_ah__std,3.4696657128129798
+discharge_capacity_ah__slope,4.574506119670842
+charge_time_source_units__last,5.779637623713734
+charge_time_source_units__slope,1.1734474176268763
+discharge_voltage_std__slope,14.804215093122476
+discharge_voltage_max_v__last,8.661943912133193
+discharge_current_std__slope,20.108843744412752
+internal_resistance__std,1.0546197528133217
+q_at_2.0v_ah__std,7.115878970207818
+q_at_2.0v_ah__slope,1.479615594516579
+q_at_2.2v_ah__std,10.478423875858738
+q_at_2.2v_ah__last,0.3697603798672611
+q_at_2.2v_ah__slope,3.899550064873467
+q_at_3.0v_ah__slope,10.455058385986375
+q_at_3.2v_ah__slope,13.342733970267998

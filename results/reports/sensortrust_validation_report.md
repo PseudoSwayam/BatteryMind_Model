@@ -1,0 +1,7 @@
+# SensorTrust validation
+
+The revised SensorTrust computes voltage, current, and temperature scores independently; the aggregate is the minimum sensor score so one poor channel cannot be averaged away. It records missing ratio, robust outliers, difference noise ratio, first-to-last-quarter drift, repeated/stuck readings, physical bound violations, time-step irregularity, current polarity consistency by charge/discharge phase, and abrupt temperature jumps. Thresholds and weights are heuristic, exposed in `src/sensortrust.py`; scores are not calibrated probabilities.
+
+Controlled corruption evaluation produced 2 phase-specific result rows on held-out cells. The detector is evaluated against injected labels only; original data does not provide sensor fault ground truth. See `../metrics/sensortrust_fault_metrics.csv` and `sensortrust_window_assessments.csv` for per-sensor scores, reasons, six injected fault categories, precision/recall/F1/PR-AUC/FPR and confusion matrices.
+
+Sampling irregularity is relative to source time steps; source time units are not converted. Current polarity and temperature consistency are simple diagnostics, not battery electrochemical or thermal models. Distribution shift is handled separately from sensor quality.

@@ -1,0 +1,12 @@
+feature,importance
+cycle_index,22.557016681817267
+discharge_capacity_ah,13.25201196078891
+capacity_lag_1,0.573606141834341
+capacity_lag_2,3.1683259775615404
+rolling_capacity_slope,0.8634745718289223
+capacity_fade_rate,0.2490861937116354
+voltage_mean,2.451053482852102
+voltage_std,0.1529784180673403
+current_mean,9.846630067964263
+temperature_mean,4.635292555903084
+internal_resistance,5.559582707496741

@@ -1,0 +1,12 @@
+task,model,feature,importance
+rul,ExtraTrees,discharge_capacity_ah,0.28840448232055615
+rul,ExtraTrees,capacity_lag_1,0.19134717878252652
+rul,ExtraTrees,capacity_lag_2,0.18395070444765765
+rul,ExtraTrees,cycle_index,0.15784085422137492
+rul,ExtraTrees,voltage_mean,0.10894639149373737
+rul,ExtraTrees,current_mean,0.03568783836773162
+rul,ExtraTrees,temperature_mean,0.0185843254465158
+rul,ExtraTrees,internal_resistance,0.008916766314453763
+rul,ExtraTrees,rolling_capacity_slope,0.003012535667499047
+rul,ExtraTrees,voltage_std,0.0023131569568117264
+rul,ExtraTrees,capacity_fade_rate,0.0009957659811354006

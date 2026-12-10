@@ -1,0 +1,14 @@
+feature,importance
+cycle_index,104.94110703279658
+discharge_capacity_ah,0.5183680035659176
+capacity_lag_1_ah,0.9294132906676096
+capacity_lag_2_ah,3.156904774506124
+capacity_fade_rate_ah_per_cycle,0.9967628263636823
+rolling_capacity_slope_10_ah_per_cycle,3.6799929065298564
+discharge_voltage_mean,290.1429992901016
+discharge_voltage_std,147.41098787034912
+discharge_current_mean,493.15773634403047
+discharge_current_std,224.74052790832047
+discharge_temperature_mean,23.223013620706716
+internal_resistance,43.538755140638585
+charge_time_source_units,9.276636080149254

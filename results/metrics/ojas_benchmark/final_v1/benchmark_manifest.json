@@ -1,0 +1,17 @@
+{
+  "benchmark_version": "ojas_canonical_oof_final_v1",
+  "cohort": "MATR published124",
+  "cells": 124,
+  "observed_eol_events": 43,
+  "right_censored": 81,
+  "eol_threshold_ah": 0.88,
+  "cycle_1_zero_capacity_placeholder": "excluded from valid cycle targets",
+  "split_manifest_id": "d7d12c4a2cb60356",
+  "fold_manifest_sha256": "d7d12c4a2cb60356ceb342a03a3a35a325c70e9748597a74fd02326a5bfdf10d",
+  "split": "5-fold GroupKFold by cell_id",
+  "point_metrics": "event-only; censored cells have no fabricated point RUL",
+  "source_predictions": "precomputed out-of-fold artifacts only; no models retrained by this script",
+  "prediction_rows": 11201,
+  "model_configuration_rows": 122,
+  "note": "OOF table retains censored records for cohort accounting; point metrics are observed-event only."
+}

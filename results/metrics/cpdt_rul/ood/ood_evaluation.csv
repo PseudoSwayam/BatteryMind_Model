@@ -1,0 +1,6 @@
+landmark,train_cells,calibration_cells,test_cells,calibration_event_cells,test_event_cells,threshold_q95,test_in_cohort_flag_rate,test_in_cohort_mean_score,synthetic_shift_detection_rate,synthetic_case,interpretation
+50,86,19,19,7,7,76.13256048540684,0.05263157894736842,46.51772126906116,0.05263157894736842,+5 source-training SD on every transformed feature,in-cohort false alarms and synthetic feature-shift sensitivity only
+100,86,19,19,7,7,42.81926118246148,0.0,5.554462868020895,0.15789473684210525,+5 source-training SD on every transformed feature,in-cohort false alarms and synthetic feature-shift sensitivity only
+150,85,19,19,7,7,14.959856062424144,0.05263157894736842,8.984238153512546,1.0,+5 source-training SD on every transformed feature,in-cohort false alarms and synthetic feature-shift sensitivity only
+200,85,19,19,7,7,21.511094070875693,0.10526315789473684,12.02129852824265,1.0,+5 source-training SD on every transformed feature,in-cohort false alarms and synthetic feature-shift sensitivity only
+400,84,19,18,7,6,31.861669105013476,0.0,5.949112007373524,1.0,+5 source-training SD on every transformed feature,in-cohort false alarms and synthetic feature-shift sensitivity only

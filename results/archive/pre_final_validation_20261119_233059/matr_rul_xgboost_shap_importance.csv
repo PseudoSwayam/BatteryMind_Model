@@ -1,0 +1,14 @@
+feature,mean_abs_shap
+rolling_capacity_slope_10_ah_per_cycle,109.983765
+internal_resistance,56.474064
+discharge_voltage_std,49.72983
+discharge_capacity_ah,48.70485
+charge_time_source_units,46.882442
+cycle_index,45.98943
+discharge_current_mean,28.976738
+capacity_lag_1_ah,21.210693
+capacity_lag_2_ah,14.49714
+discharge_voltage_mean,13.529112
+discharge_temperature_mean,8.655891
+capacity_fade_rate_ah_per_cycle,7.555848
+discharge_current_std,6.7515616

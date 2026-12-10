@@ -1,0 +1,13 @@
+model,status,n_explained,fallback
+matr_soh_catboost,SHAP generated,300,False
+matr_soh_xgboost,SHAP generated,300,False
+matr_rul_catboost,SHAP generated,300,False
+matr_rul_xgboost,SHAP generated,300,False
+nasa_soh_catboost,SHAP generated,300,False
+nasa_soh_xgboost,SHAP generated,300,False
+matr_early_life_50_catboost,SHAP generated,138,False
+matr_early_life_50_xgboost,SHAP generated,138,False
+matr_early_life_100_catboost,SHAP generated,138,False
+matr_early_life_100_xgboost,SHAP generated,138,False
+matr_early_life_150_catboost,SHAP generated,138,False
+matr_early_life_150_xgboost,SHAP generated,138,False

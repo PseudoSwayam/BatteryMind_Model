@@ -1,0 +1,12 @@
+task,model,feature,importance
+rul,LinearRegression,cycle_index,22.61146133618179
+rul,LinearRegression,discharge_capacity_ah,15.031418646726125
+rul,LinearRegression,current_mean,10.305115498524454
+rul,LinearRegression,internal_resistance,5.695547321320436
+rul,LinearRegression,temperature_mean,4.631667068065689
+rul,LinearRegression,capacity_lag_2,3.4051628879353735
+rul,LinearRegression,voltage_mean,2.414054682480072
+rul,LinearRegression,capacity_lag_1,1.0290592687297968
+rul,LinearRegression,rolling_capacity_slope,0.8507724059660164
+rul,LinearRegression,capacity_fade_rate,0.43773595230519863
+rul,LinearRegression,voltage_std,0.060990998266604146
